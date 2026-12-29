@@ -10,6 +10,9 @@ Linking to the site, and quoting short passages with attribution, is welcome.
 Text and data mining is reserved under Article 4(3) of Directive (EU) 2019/790.
 
 Third-party code keeps its own license: D3 (assets/vendor/d3.v7.9.0.min.js) is
-distributed under the ISC license in assets/vendor/d3.LICENSE.txt.
+distributed under the ISC license in assets/vendor/d3.LICENSE.txt. The fonts in
+assets/fonts are distributed under the SIL Open Font License 1.1 in assets/fonts/OFL.txt.
+
+Privacy and third-party credits: https://rodrigofch7.github.io/terms/
 
 Permission requests: see the contact section at https://rodrigofch7.github.io/#contact
