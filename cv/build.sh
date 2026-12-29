@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
-# Builds every CV variant. The general one is what the website publishes.
+# Builds the CV variants. The general one is what the website publishes.
+#   ./build.sh            every variant folder that holds a cv.tex
+#   ./build.sh general    only the named variants
+# Every folder except general/ and shared/ is gitignored, so variant names never reach the public repo.
 set -euo pipefail
 cd "$(dirname "$0")"
-VARIANTS=(general anthropicfellows dsa google kcfed phlfed norc offerwestort duchin cehd consulting research analytics antitrust analysisgroup epic brattle bcgx anthropic keystone coherent wbg nera aurora wharton kelley predoc hra deloitte pa wsp e3 usbank ganongnoel bfihei stigler kowalski idme fair activate cpd hatch quantumblack cepa bfidil furman mathematica predoc2027 growthlab harrisshi boothta tobin icsg macsta luo rff wbdec wbits anthropicaai)
+if [ $# -gt 0 ]; then
+  VARIANTS=("$@")
+else
+  VARIANTS=()
+  for d in */; do
+    d=${d%/}
+    case "$d" in shared|letters) continue ;; esac
+    [ -f "$d/cv.tex" ] && VARIANTS+=("$d")
+  done
+fi
 
 for v in "${VARIANTS[@]}"; do
-  [ -d "$v" ] || { echo "skipping $v (not present)"; continue; }
+  [ -f "$v/cv.tex" ] || { echo "skipping $v (no $v/cv.tex)"; continue; }
   ( cd "$v"
     pdflatex -interaction=nonstopmode -halt-on-error cv.tex >/dev/null
     pdflatex -interaction=nonstopmode -halt-on-error cv.tex >/dev/null   # hyperref needs a 2nd pass
