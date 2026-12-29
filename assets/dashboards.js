@@ -14,7 +14,8 @@
   function paint(){
     if (!btn) return;
     var now = effective();
-    document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){ m.setAttribute('content', now === 'light' ? '#F4F6F5' : '#0F161B'); });
+    // Each page names its own bar colors (data-light, data-dark); a page without them keeps one color in both themes.
+    document.querySelectorAll('meta[name="theme-color"][data-light]').forEach(function(m){ m.setAttribute('content', m.getAttribute(now === 'light' ? 'data-light' : 'data-dark')); });
     btn.setAttribute('data-shows', now === 'light' ? 'moon' : 'sun');
     btn.setAttribute('aria-label', now === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
   }
@@ -88,6 +89,11 @@ var Dash = (function(){
   function table(container, opts){
     var rows = opts.rows.slice(), sortKey = opts.sortKey || null, dir = opts.sortDir || 1;
     var wrap = document.createElement('div'); wrap.className = 'table-wrap';
+    // A table wider than its box scrolls sideways; it then takes keyboard focus so arrow keys can scroll it.
+    wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', opts.label || opts.caption || 'Data table');
+    if (window.ResizeObserver) new ResizeObserver(function(){
+      if (wrap.scrollWidth > wrap.clientWidth + 1) wrap.tabIndex = 0; else wrap.removeAttribute('tabindex');
+    }).observe(wrap);
     var t = document.createElement('table');
     if (opts.caption){ var cap = document.createElement('caption'); cap.textContent = opts.caption; t.appendChild(cap); }
     var thead = t.createTHead(), hr = thead.insertRow(), tbody = t.createTBody();

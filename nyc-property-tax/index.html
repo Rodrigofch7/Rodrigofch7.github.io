@@ -5,16 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noai, noimageai">
 <meta name="tdm-reservation" content="1">
-<meta name="tdm-policy" content="https://rodrigofch7.github.io/LICENSE">
 <title>NYC Property Tax: A Horizontal-Equity Audit | Rodrigo França Chaves</title>
 <meta name="description" content="Do similar New York properties carry similar assessments? Each of 1.1 million properties compared with a peer group of comparable properties, FY2026.">
 <link rel="canonical" href="https://rodrigofch7.github.io/nyc-property-tax/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0e1117" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+<meta name="theme-color" data-light="#ffffff" data-dark="#0e1117" content="#0e1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" data-light="#ffffff" data-dark="#0e1117" content="#ffffff" media="(prefers-color-scheme: light)">
+<link href="../assets/fonts/nyc.css" rel="stylesheet">
 <script>
   (function(){ try{ var t = localStorage.getItem('theme');
     if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
@@ -41,7 +38,7 @@
   }
   @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
     color-scheme:light;
-    --bg:#ffffff; --surface:#f8f9fb; --card:#f8f9fb; --ink:#262730; --ink-2:#464954; --ink-3:#6b6f7b; --rule:#e6e9ef;
+    --bg:#ffffff; --surface:#f8f9fb; --card:#f8f9fb; --ink:#262730; --ink-2:#464954; --ink-3:#656975; --rule:#e6e9ef;
     --accent:#1a5fb4; --accent-tint:rgba(26,95,180,0.08); --btn-bg:#1a5fb4; --btn-bg-hover:#0b3d91; --info:#eef4fc;
     --nav-bg:rgba(255,255,255,0.92);
     --link:#1a5fb4; --link-line:rgba(26,95,180,0.45); --link-thick:1px; --link-hover:#0b3d91;
@@ -53,7 +50,7 @@
   } }
   :root[data-theme="light"]{
     color-scheme:light;
-    --bg:#ffffff; --surface:#f8f9fb; --card:#f8f9fb; --ink:#262730; --ink-2:#464954; --ink-3:#6b6f7b; --rule:#e6e9ef;
+    --bg:#ffffff; --surface:#f8f9fb; --card:#f8f9fb; --ink:#262730; --ink-2:#464954; --ink-3:#656975; --rule:#e6e9ef;
     --accent:#1a5fb4; --accent-tint:rgba(26,95,180,0.08); --btn-bg:#1a5fb4; --btn-bg-hover:#0b3d91; --info:#eef4fc;
     --nav-bg:rgba(255,255,255,0.92);
     --link:#1a5fb4; --link-line:rgba(26,95,180,0.45); --link-thick:1px; --link-hover:#0b3d91;
@@ -132,9 +129,10 @@
   .feat .fbar{height:10px; border-radius:2px; background:var(--grid); overflow:hidden;}
   .feat .fbar i{display:block; height:100%; background:var(--bar); border-radius:2px;}
   .feat .fval{font-size:13.5px; color:var(--ink-3); text-align:right; font-variant-numeric:tabular-nums;}
-  .dict-card{position:sticky; top:84px; background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:20px 22px 18px;}
+  .dict-side{align-self:stretch;}
+  .dict-card{position:sticky; top:84px; max-height:calc(100vh - 100px); overflow-y:auto; overscroll-behavior:contain; background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:20px 22px 18px;}
   .dict-slot{padding:4px 0 10px;}
-  .dict-slot .dict-card{position:static;}
+  .dict-slot .dict-card{position:static; max-height:none; overflow:visible;}
   .dict-card .chip{display:inline-block; font-size:12.5px; font-weight:700; color:var(--accent); background:var(--accent-tint); border-radius:999px; padding:3px 10px; margin:0 0 10px;}
   .dict-card h4{margin:0; font-size:1.25rem; line-height:1.25;}
   .dict-card .how{margin:12px 0 0; font-size:15.5px; line-height:1.6; color:var(--ink-2);}
@@ -204,7 +202,7 @@
       </div>
       <figure>
         <div class="chart finding-bar" id="finding-chart"></div>
-        <figcaption><span data-fill="labeled">1,097,559</span> properties labeled for FY2026. Another <span data-fill="unknown">12,886</span> have no positive assessed value or too few comparable properties to label.</figcaption>
+        <figcaption><span data-fill="labeled">1,097,559</span> properties labeled for FY2026. Another <span data-fill="unknown">12,886</span> have no positive assessed value or too few comparable properties to label. The FY2026 roll lists <span data-fill="rollRows">1,162,601</span> records; the <span data-fill="noArea">52,156</span> with no recorded floor area are left out before labeling, since value per square foot needs one.</figcaption>
       </figure>
       <div class="caveat prose"><p>Both the peer definition and the 15% threshold are the team’s choices, so the figure measures dispersion within comparable groups rather than proven misassessment.</p></div>
     </div>
@@ -214,15 +212,16 @@
     <div class="page">
       <h2 id="peers-h">How peer groups are defined</h2>
       <div class="prose">
-        <p>A citywide benchmark is uninformative when a Manhattan co-op and a Queens two-family home fall into the same comparison. Each property is therefore compared with properties that share six characteristics: borough, building class, tax class, decade built, residential floor area (one of five size bands) and FY2025 market value (one of 20 value bands).</p>
+        <p>A citywide benchmark is uninformative when a Manhattan co-op and a Queens two-family home fall into the same comparison. Each property is therefore compared with properties that share six characteristics: borough, building class, tax class, decade built, residential floor area and FY2025 market value (one of 20 value bands).</p>
+        <p>The code asks for five size bands of residential floor area, but <span data-fill="resZero">73%</span> of properties record none, so the cut produces only two: below and above <span data-fill="sizeEdge">791</span> sq ft. Every one- and two-family home falls in the lower band, so for them the size band does not narrow the comparison. The <span data-fill="mktMissing">6,030</span> labeled properties with no FY2025 market value are given the median and share one value band.</p>
         <p>When that group has fewer than 10 members, the comparison falls back to a coarser group: it drops the size band, then the decade, then the value band, and finally compares within borough and building class alone. Most properties never need the fallback.</p>
       </div>
       <figure>
         <div class="chart" id="levels-chart"></div>
-        <figcaption>Labeled properties by the level at which they found at least 10 peers.</figcaption>
+        <figcaption>Labeled properties by the level at which their group reached 10 members.</figcaption>
       </figure>
       <div class="prose">
-        <p style="margin-top:28px">The number of value bands matters most. With five bands, one peer group of mid-size two-family homes in Queens built in the 1940s spanned $475k in market value; with 20 bands, the same group spans $48k.</p>
+        <p style="margin-top:28px">The number of value bands matters most. Take the <span data-fill="bxGroup">951</span> two-family homes in Queens built in the 1940s (building class B2). With five value bands, the band holding their median home spanned <span data-fill="bxR5">$398k</span> of market value. With 20 bands, the <span data-fill="bxN">396</span> homes in that band split into four groups whose spans run from <span data-fill="bxR20">$61k to $149k</span>.</p>
       </div>
     </div>
   </section>
@@ -284,7 +283,7 @@
       <ul class="matches" id="matches" aria-label="Matching properties"></ul>
 
       <div class="result" id="result" hidden>
-        <h3 id="r-title"></h3>
+        <h3 id="r-title" tabindex="-1"></h3>
         <p class="byline" id="r-sub"></p>
         <dl class="facts" id="r-facts"></dl>
         <div class="verdict" id="r-verdict"></div>
@@ -299,7 +298,7 @@
           <figure>
             <h3>Assessed value and label, FY2020 to FY2026</h3>
             <div class="chart" id="hist-prop-chart"></div>
-            <figcaption>Each year is labeled with the same peer definition. Hollow points have no label for that year.</figcaption>
+            <figcaption>Each year is labeled with the same peer definition. Years without an assessment are left out; a hollow point has an assessment but no label.</figcaption>
             <details class="tbl"><summary>Show as a table</summary><div id="hist-prop-table"></div></details>
           </figure>
         </div>
@@ -311,19 +310,19 @@
     <div class="page">
       <h2 id="method-h">Predicting next year’s label</h2>
       <div class="prose">
-        <p>The second half of the project asks whether the FY2026 label can be predicted from information available a year earlier. The model uses <span data-fill="nFeatures">138</span> features built from FY2020 to FY2025 data, grouped as follows.</p>
+        <p>The second half of the project asks whether the FY2026 label can be predicted from earlier assessments. The model uses <span data-fill="nFeatures">138</span> features: assessment histories from FY2020 to FY2025 and property characteristics from the FY2026 roll, grouped as follows.</p>
       </div>
       <ul class="feat-list">
         <li>Location: borough, ZIP code, zoning, building class, and assessment relative to the ZIP median</li>
         <li>Physical characteristics: floor area, lot area, age, floor area per unit, lot coverage</li>
         <li>Assessment level: value per square foot, market to assessed ratio, position relative to the building class median</li>
-        <li>Trends: year-over-year changes, acceleration, volatility, and whether the assessment sits at its legal cap</li>
+        <li>Trends: year-over-year changes, acceleration, volatility, and whether FY2025 growth fell between 4% and 7%, a rough marker for the cap on annual increases</li>
         <li>Earlier labels: overvalued or undervalued in each year from FY2020 to FY2025</li>
         <li>Sales: last sale price, sale price per square foot, years since sale</li>
         <li>Projections: a linear projection of the FY2026 assessment from earlier years, and one interaction of building age with value per square foot</li>
       </ul>
       <div class="prose">
-        <p style="margin-top:20px">LightGBM was tuned by random search with five-fold cross-validation on a 300,000-property subsample, with balanced class weights, and evaluated on a held-out 20% test set. The comparison below includes a baseline that always predicts the most common label.</p>
+        <p style="margin-top:20px">LightGBM’s hyperparameters come from a random search with five-fold cross-validation on a 300,000-property subsample, run on an earlier version of the labels. The final model, with balanced class weights, was trained on a 300,000-property subsample and evaluated on a held-out 20% test set. The comparison below includes a baseline that always predicts the most common label.</p>
       </div>
       <div class="grid-2">
         <figure>
@@ -339,7 +338,8 @@
       <p class="note">The 15 features LightGBM split on most often, out of <span data-fill="nFeatures">138</span>, with the number of splits. Select a feature to see how it is built and how it is distributed across labeled properties.</p>
       <div class="dict">
         <ol class="dict-list" id="dict-list" aria-label="Features, most used first"></ol>
-        <div class="dict-side" id="dict-side"><div class="dict-card" id="dict-card" aria-live="polite"></div></div>
+        <div class="dict-side" id="dict-side"><div class="dict-card" id="dict-card"></div></div>
+        <p class="sr-only" id="d-live" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -349,7 +349,7 @@
   <div class="page">
     <p>Course project by Ahmed Raza Khan Lodhi, Muhammad Faizan Imran and Rodrigo França Chaves. Rodrigo designed the peer-group methodology, built the data pipeline and trained the models.</p>
     <p>Data: NYC Department of Finance property assessment rolls and annualized sales. <a href="https://github.com/Rodrigofch7/nyc_property_taxes_local">Code and documentation</a>. <a href="../">Back to rodrigofch7.github.io</a>.</p>
-    <p>&copy; 2026 Rodrigo Fran&ccedil;a Chaves. All rights reserved: not to be copied or used to train AI models without permission. <a href="../LICENSE">Terms</a>.</p>
+    <p>&copy; 2026 Rodrigo Fran&ccedil;a Chaves. All rights reserved: not to be copied or used to train AI models without permission. <a href="../terms/">Terms and privacy</a>.</p>
   </div>
 </footer>
 
@@ -365,12 +365,15 @@
   var outside = (t.overvalued + t.undervalued) / labeled;
 
   // Fill the figures written into the text from the data, so the prose and the charts cannot disagree.
-  var fills = { pctOutside: Math.round(outside * 100) + '%', labeled: Dash.int(labeled), unknown: Dash.int(t.unknown), nFeatures: D.nFeatures };
+  var bx = D.bandExample, k$ = function(v){ return '$' + Math.round(v / 1000) + 'k'; };
+  var fills = { pctOutside: Math.round(outside * 100) + '%', labeled: Dash.int(labeled), unknown: Dash.int(t.unknown), nFeatures: D.nFeatures,
+    rollRows: Dash.int(D.roll.rows), noArea: Dash.int(D.roll.noArea), resZero: Math.round(D.size.zeroShare * 100) + '%', sizeEdge: Dash.int(D.size.edge),
+    mktMissing: Dash.int(D.mktMissing.n), bxGroup: Dash.int(bx.group), bxN: Dash.int(bx.n), bxR5: k$(bx.r5), bxR20: k$(bx.r20[0]) + ' to ' + k$(bx.r20[bx.r20.length - 1]) };
   document.querySelectorAll('[data-fill]').forEach(function(el){ el.textContent = fills[el.getAttribute('data-fill')]; });
 
   // ── Metric cards, as in the first version of the dashboard ─────────────────
   document.getElementById('kpis').innerHTML = [
-    ['', 'Properties labeled', Dash.int(labeled), 'of ' + Dash.int(t.total) + ' on the FY2026 roll'],
+    ['', 'Properties labeled', Dash.int(labeled), 'of ' + Dash.int(t.total) + ' with a recorded floor area'],
     ['', 'More than 15% from the peer median', Dash.pct(outside, 0), Dash.int(t.overvalued + t.undervalued) + ' properties'],
     ['o', 'Overvalued', Dash.int(t.overvalued), Dash.pct(t.overvalued / labeled) + ' of labeled properties'],
     ['u', 'Undervalued', Dash.int(t.undervalued), Dash.pct(t.undervalued / labeled) + ' of labeled properties']
@@ -458,7 +461,7 @@
             .attr('width', Math.max(0, x1 - x0 - (i ? 1 : 0) - (i < 2 ? 1 : 0))).attr('height', rowH).attr('rx', 2)
             .datum({ name: nameOf(r), k: k, n: r[k], share: share });
           Dash.bindTip(seg, function(d){ return '<b>' + Dash.esc(d.name) + '</b><br>' + LAB[d.k] + ': ' + Dash.pct(d.share) + ' (' + Dash.int(d.n) + ')'; });
-          if (x1 - x0 > 44) row.append('text').attr('class', 'lbl-in in-' + k).attr('x', x0 + 8).attr('y', rowH / 2 + 5).attr('pointer-events', 'none').text(Math.round(share * 100) + '%');
+          if (x1 - x0 > 34) row.append('text').attr('class', 'lbl-in in-' + k).attr('x', x0 + 8).attr('y', rowH / 2 + 5).attr('pointer-events', 'none').text(Math.round(share * 100) + '%');
         });
       });
     });
@@ -511,7 +514,7 @@
         acc += b[k];
       });
       gg.append('rect').attr('x', x(b.x0)).attr('width', bw + 1).attr('y', m.t).attr('height', H - m.b - m.t).attr('fill', 'transparent')
-        .datum(b).call(Dash.bindTip, function(d){ return '<b>$' + d.x0.toFixed(0) + ' to $' + d.x1.toFixed(0) + ' per sq ft</b><br>' +
+        .datum(b).call(Dash.bindTip, function(d){ return '<b>$' + d.x0.toFixed(0) + (d === bins[n - 1] ? ' and above' : ' to $' + d.x1.toFixed(0)) + ' per sq ft</b><br>' +
           ORDER.map(function(k){ return LAB[k] + ': ' + Dash.int(d[k]); }).join('<br>'); });
     });
   }
@@ -546,23 +549,25 @@
     var digits = q.replace(/\D/g, '');
     if (byBbl[digits]) return show(digits);
     var hits = D.props.filter(function(p){ return p.street.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
-    if (!hits.length){ status.textContent = 'No property in the sample matches “' + q + '”. Try a street name or one of the examples.'; return; }
+    if (!hits.length){ status.textContent = 'No property in the sample matches “' + q + '”.' + (cur ? ' Still showing BBL ' + cur.bbl + '.' : '') + ' Try a street name or one of the examples.'; return; }
     if (hits.length === 1) return show(hits[0].bbl);
     status.textContent = hits.length + ' properties in the sample match “' + q + '”.' + (hits.length > 12 ? ' Showing the first 12.' : '');
     hits.slice(0, 12).forEach(function(p){
       var li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.className = 'btn'; b.textContent = p.street + ', ' + p.boro + ' (' + p.bbl + ')';
-      b.addEventListener('click', function(){ show(p.bbl); });
+      b.addEventListener('click', function(){ show(p.bbl); document.getElementById('r-title').focus(); });
       li.appendChild(b); matchesEl.appendChild(li);
     });
   });
 
-  var SIZE = { xs: '1 (smallest)', sm: '2', md: '3', lg: '4', xl: '5 (largest)' };
+  // Two size bands in practice: under the edge (including no residential floor area recorded) and above it.
+  var SIZE = { xs: 'lower size band (under ' + Dash.int(D.size.edge) + ' sq ft of residential floor area, or none recorded)', sm: 'upper size band (' + Dash.int(D.size.edge) + ' sq ft or more of residential floor area)' };
+  function psf(v){ return '$' + d3.format(',.2f')(v); }
   function peerText(p){
-    var g = p.group, parts = [p.boro, 'building class ' + p.cls, 'tax class ' + p.tax];
+    var lvl = p.peer.lvl, g = p.group, parts = [p.boro, 'building class ' + p.cls];
+    if (lvl < 4) parts.push('tax class ' + p.tax);
     var dec = g.decade === '0' ? 'year built unknown' : 'built in the ' + g.decade + 's';
-    var size = 'size band ' + SIZE[g.size] + ' of 5', val = 'value band ' + g.value.slice(1) + ' of 20';
-    var lvl = p.peer.lvl;
+    var size = SIZE[g.size] || g.size, val = 'value band ' + g.value.slice(1) + ' of 20';
     if (lvl === 0) parts.push(dec, size, val);
     if (lvl === 1) parts.push(dec, val);
     if (lvl === 2) parts.push(val);
@@ -578,17 +583,19 @@
     document.getElementById('r-title').textContent = 'BBL ' + p.bbl;
     document.getElementById('r-sub').textContent = [p.street, p.boro, p.zip].filter(Boolean).join(', ');
     var facts = [['Building class', p.cls], ['Tax class', p.tax], ['Built', p.built || 'Unknown'], ['Gross floor area', Dash.int(p.sqft) + ' sq ft'],
-                 ['Units', p.units == null ? 'n/a' : p.units], ['Floors', p.floors == null ? 'n/a' : p.floors], ['FY2026 assessed value', Dash.money(p.av[6])], ['Per sq ft', '$' + vps.toFixed(2)]];
+                 ['Units', p.units == null ? 'n/a' : p.units], ['Floors', p.floors == null ? 'n/a' : p.floors], ['FY2026 assessed value', Dash.money(p.av[6])], ['Per sq ft', psf(vps)]];
     document.getElementById('r-facts').innerHTML = facts.map(function(f){ return '<div><dt>' + f[0] + '</dt><dd>' + Dash.esc(f[1]) + '</dd></div>'; }).join('');
-    var dir = diff >= 0 ? 'above' : 'below';
+    // Near the 15% line, one more decimal, so "more than 15%" never reads as "15%".
+    var dir = diff >= 0 ? 'above' : 'below', pct = Math.abs(diff * 100), dp = pct >= 14 && pct < 16 ? (Math.abs(pct - 15) < 0.1 ? 2 : 1) : 0;
+    var rel = +pct.toFixed(dp) === 0 ? 'at its peer-group median' : pct.toFixed(dp) + '% ' + dir + ' its peer-group median';
     var vEl = document.getElementById('r-verdict');
     vEl.className = 'verdict ' + lab;
-    vEl.innerHTML = '<span class="tag"><span class="ldot ' + lab + '" aria-hidden="true"></span>' + LAB[lab] + '</span><span>Assessed at $' + vps.toFixed(2) +
-      ' per square foot, ' + Math.abs(diff * 100).toFixed(0) + '% ' + dir + ' the median of its ' + Dash.int(p.peer.n) + ' peers ($' + med.toFixed(2) + ').</span>';
+    vEl.innerHTML = '<span class="tag"><span class="ldot ' + lab + '" aria-hidden="true"></span>' + LAB[lab] + '</span><span>Assessed at ' + psf(vps) +
+      ' per square foot, ' + rel + ' of ' + psf(med) + ' (' + Dash.int(p.peer.n) + ' properties in the group, this one included).</span>';
     document.getElementById('fy-tiles').innerHTML = p.lab.split('').map(function(l, i){
       return '<li class="' + (l === '-' ? 'n' : l) + '"><b>FY' + (2020 + i) + '</b>' + LAB[l] + '</li>';
     }).join('');
-    document.getElementById('peer-cap').textContent = 'Peers: ' + peerText(p) + ' (' + Dash.int(p.peer.n) + ' properties). Shaded: within 15% of the peer median. Line: the middle half of peers.';
+    document.getElementById('peer-cap').textContent = 'Peer group: ' + peerText(p) + ' (' + Dash.int(p.peer.n) + ' properties). Shaded: within 15% of the peer median. Line: the middle half of peers.';
     status.textContent = 'Showing BBL ' + p.bbl + '.';
     drawPeer(p); drawPropHist(p);
     Dash.table(document.getElementById('hist-prop-table'), { cols: [
@@ -602,14 +609,14 @@
     var dmin = Math.min(q.p25, vps, lo), dmax = Math.max(q.p75, vps, hi), pad = (dmax - dmin) * 0.12;
     var x = d3.scaleLinear().domain([Math.max(0, dmin - pad), dmax + pad]).range([m.l, w - m.r]);
     var svg = d3.select(peerEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
-      .attr('aria-label', 'This property at $' + vps.toFixed(2) + ' per square foot; peer median $' + q.med.toFixed(2) + '; middle half of peers $' + q.p25.toFixed(2) + ' to $' + q.p75.toFixed(2));
+      .attr('aria-label', 'This property at ' + psf(vps) + ' per square foot; peer median ' + psf(q.med) + '; middle half of the peer group ' + psf(q.p25) + ' to ' + psf(q.p75));
     var yb = 70;
     svg.append('rect').attr('x', x(lo)).attr('width', x(hi) - x(lo)).attr('y', 34).attr('height', 72).style('fill', 'var(--lab-f)').style('opacity', 0.28).attr('rx', 3);
     svg.append('line').attr('x1', x(q.p25)).attr('x2', x(q.p75)).attr('y1', yb).attr('y2', yb).style('stroke', 'var(--ink-3)').style('stroke-width', 4).style('stroke-linecap', 'round');
     svg.append('line').attr('x1', x(q.med)).attr('x2', x(q.med)).attr('y1', yb - 16).attr('y2', yb + 16).style('stroke', 'var(--ink)').style('stroke-width', 2);
-    svg.append('text').attr('x', x(q.med)).attr('y', 26).attr('text-anchor', 'middle').text('Peer median $' + q.med.toFixed(0));
+    svg.append('text').attr('x', x(q.med)).attr('y', 26).attr('text-anchor', 'middle').text('Peer median $' + Dash.int(q.med));
     svg.append('circle').attr('cx', x(vps)).attr('cy', yb).attr('r', 8).attr('class', p.lab[6]).style('stroke', 'var(--bg)').style('stroke-width', 2);
-    svg.append('text').attr('class', 'lbl').attr('x', x(vps)).attr('y', yb + 36).attr('text-anchor', x(vps) > w * 0.75 ? 'end' : x(vps) < w * 0.25 ? 'start' : 'middle').text('This property $' + vps.toFixed(0));
+    svg.append('text').attr('class', 'lbl').attr('x', x(vps)).attr('y', yb + 36).attr('text-anchor', x(vps) > w * 0.75 ? 'end' : x(vps) < w * 0.25 ? 'start' : 'middle').text('This property $' + Dash.int(vps));
     svg.append('g').attr('transform', 'translate(0,' + (H - 18) + ')').call(d3.axisBottom(x).ticks(5).tickFormat(function(v){ return '$' + v; }).tickSizeOuter(0))
       .call(function(g){ g.select('.domain').attr('class', 'axisline'); g.selectAll('.tick line').attr('class', 'axisline'); });
   }
@@ -643,7 +650,7 @@
     { key: 'f1', label: 'Macro F1', right: true, fmt: function(v){ return v.toFixed(3); } }
   ], rows: models });
   var cm = D.confusion, names = ['Undervalued', 'Fairly valued', 'Overvalued'];
-  Dash.table(document.getElementById('cm-table'), { caption: 'Predicted label', cols: [{ key: 'a', label: 'Actual' }].concat(names.map(function(n, j){
+  Dash.table(document.getElementById('cm-table'), { caption: 'Predicted label', label: 'Confusion matrix, actual label against predicted label', cols: [{ key: 'a', label: 'Actual' }].concat(names.map(function(n, j){
     return { key: 'c' + j, label: n, right: true, fmt: function(v, r){ var sh = v / r.tot; return Dash.int(v) + ' (' + Dash.pct(sh, sh < 0.01 ? 1 : 0) + ')'; } };
   })), rows: cm.map(function(row, i){ return { a: names[i], c0: row[0], c1: row[1], c2: row[2], tot: row[0] + row[1] + row[2] }; }) });
   document.querySelector('#cm-table table').classList.add('cm');
@@ -681,7 +688,7 @@
 
   var listEl = document.getElementById('dict-list'), card = document.getElementById('dict-card'), side = document.getElementById('dict-side');
   var maxImp = d3.max(D.features, function(f){ return f.imp; });
-  card.innerHTML = '<div aria-live="polite" aria-atomic="true"><p class="chip" id="d-group"></p><h4 id="d-name"></h4><code id="d-code"></code><p class="how" id="d-how"></p></div>' +
+  card.innerHTML = '<div><p class="chip" id="d-group"></p><h4 id="d-name"></h4><code id="d-code"></code><p class="how" id="d-how"></p></div>' +
     '<p class="dnote" id="d-note" hidden></p><dl class="dstats" id="d-stats"></dl><div id="d-dist"><ul class="legend" id="d-legend" aria-label="Median by label"></ul>' +
     '<figure style="margin:0"><div class="chart" id="d-hist"></div><figcaption id="d-cap"></figcaption></figure></div>';
   var rows = D.features.map(function(f, i){
@@ -700,8 +707,13 @@
     if (wide.matches){ if (card.parentNode !== side) side.appendChild(card); if (slot.parentNode) slot.remove(); }
     else { var r = rows[curF]; r.li.after(slot); if (card.parentNode !== slot) slot.appendChild(card); }
   }
-  function pick(i){
+  var live = document.getElementById('d-live');
+  function pick(i, announce){
+    if (announce) live.textContent = rows[i].f.name + '. ' + rows[i].f.how;
     if (i === curF) return;
+    // On narrow screens the card moves under the chosen row; keep that row where it was on screen.
+    var keep = !wide.matches && curF != null ? rows[i].li.getBoundingClientRect().top : null;
+    if (keep != null) document.documentElement.style.overflowAnchor = 'none';
     curF = i;
     rows.forEach(function(r, j){ if (j === i) r.b.setAttribute('aria-current', 'true'); else r.b.removeAttribute('aria-current'); });
     var f = rows[i].f;
@@ -723,6 +735,11 @@
       drawDict(document.getElementById('d-hist').getBoundingClientRect().width);
     }
     place();
+    if (keep != null){
+      var moved = rows[i].li.getBoundingClientRect().top - keep;
+      if (Math.abs(moved) > 1) window.scrollBy(0, moved);
+      requestAnimationFrame(function(){ document.documentElement.style.overflowAnchor = ''; });
+    }
   }
   function drawDict(w){
     var f = rows[curF] && rows[curF].f; if (!f || f.kind === 'cat' || !w) return;
@@ -773,8 +790,8 @@
   Dash.onWidth(document.getElementById('d-hist'), drawDict);
 
   rows.forEach(function(r, i){
-    r.b.addEventListener('click', function(){ pick(i); });
-    r.b.addEventListener('focus', function(){ if (wide.matches) pick(i); });
+    r.b.addEventListener('click', function(){ pick(i, true); });
+    r.b.addEventListener('focus', function(){ if (wide.matches) pick(i, true); });
     r.b.addEventListener('pointerenter', function(){ if (wide.matches && fine.matches){ clearTimeout(hoverT); hoverT = setTimeout(function(){ pick(i); }, 70); } });
     r.b.addEventListener('pointerleave', function(){ clearTimeout(hoverT); });
   });
@@ -784,8 +801,9 @@
 
   // Open the page with the linked property, or an example.
   var linked = new URLSearchParams(location.search).get('bbl');
-  if (linked && byBbl[linked]){ document.getElementById('q').value = linked; show(linked, true); } else show(D.examples.o, true);
-  status.textContent = '';
+  if (linked && byBbl[linked]){ document.getElementById('q').value = linked; show(linked, true); status.textContent = ''; }
+  else if (linked){ show(D.examples.o); status.textContent = 'BBL ' + linked + ' is not in the 1,000-property sample; showing an example instead.'; }
+  else { show(D.examples.o, true); status.textContent = ''; }
 })();
 </script>
 </body>

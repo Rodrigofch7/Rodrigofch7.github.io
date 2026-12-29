@@ -132,12 +132,20 @@ select:hover, input:hover{border-color:var(--ink-3);}
 .seg button{border:0; border-radius:0; min-height:40px; padding:0 14px; background:transparent; color:var(--ink-2); font:600 14px/1 var(--sans); cursor:pointer;}
 .seg button + button{border-left:1px solid var(--rule);}
 .seg button[aria-pressed="true"]{background:var(--accent-tint); color:var(--ink);}
+/* On phones the buttons wrap instead of being cut off; a 1px gap over the rule color draws the dividers. */
+@media (max-width: 640px){
+  .seg{display:flex; flex-wrap:wrap; max-width:100%; gap:1px; background:var(--rule);}
+  .seg button{flex:1 1 auto; background:var(--bg);}
+  .seg button + button{border-left:0;}
+  .seg button[aria-pressed="true"]{background:linear-gradient(var(--accent-tint), var(--accent-tint)), var(--bg);}
+}
 
 /* Tables */
 details.tbl{margin-top:14px;}
 details.tbl > summary{cursor:pointer; font-size:14.5px; font-weight:600; color:var(--ink-2); width:max-content; min-height:32px; display:flex; align-items:center;}
 details.tbl > summary:hover{color:var(--ink);}
 .table-wrap{overflow-x:auto; margin-top:10px; border:1px solid var(--rule); border-radius:4px;}
+.table-wrap:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 table{border-collapse:collapse; width:100%; font-size:14px;}
 caption{text-align:left; font-size:14px; color:var(--ink-3); padding:10px 12px;}
 th, td{padding:8px 12px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:top;}
