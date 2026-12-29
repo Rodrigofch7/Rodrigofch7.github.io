@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC Property Tax: A Horizontal-Equity Audit | Rodrigo França Chaves</title>
+<meta name="description" content="Do similar New York properties carry similar assessments? Each of 1.1 million properties compared with a peer group of comparable properties, FY2026.">
+<link rel="canonical" href="https://rodrigofch7.github.io/nyc-property-tax/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0F161B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F6F5" media="(prefers-color-scheme: light)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<script>
+  (function(){ try{ var t = localStorage.getItem('theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  }catch(e){} })();
+</script>
+<link rel="stylesheet" href="../assets/dashboards.css">
+<style>
+  .finding-bar{margin-top:8px;}
+  .lookup-form{display:flex; flex-wrap:wrap; gap:12px; align-items:end;}
+  .lookup-form .field{flex:1 1 320px;}
+  .lookup-form input{width:100%;}
+  .matches{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none;}
+  .matches button{font-weight:500;}
+  .result{margin-top:32px; padding-top:28px; border-top:1px solid var(--rule);}
+  .result[hidden]{display:none;}
+  .result h3{margin:0 0 4px; font-size:1.25rem;}
+  .verdict{font-family:var(--serif); font-size:1.12rem; line-height:1.6; color:var(--ink-2); margin:14px 0 0; max-width:66ch;}
+  .verdict strong{font-family:var(--sans); color:var(--ink);}
+  .tag{display:inline-flex; align-items:center; gap:7px; font:700 14px/1 var(--sans); padding:6px 10px; border-radius:4px; border:1px solid var(--rule); color:var(--ink);}
+  .cm td.r{min-width:110px;}
+  .status{min-height:1.5em; font-size:14.5px; color:var(--ink-2); margin:10px 0 0;}
+  .feat-list{columns:2; column-gap:40px; padding-left:18px; margin:12px 0 0; font-size:15px; color:var(--ink-2);}
+  .feat-list li{margin-bottom:6px; break-inside:avoid;}
+  @media (max-width: 640px){ .feat-list{columns:1;} }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<nav aria-label="Primary">
+  <div class="page nav-inner">
+    <a class="nav-name" href="../">Rodrigo França Chaves</a>
+    <ul class="nav-links">
+      <li><a href="#finding">Finding</a></li>
+      <li><a href="#peers">Peer groups</a></li>
+      <li><a href="#boroughs">Boroughs</a></li>
+      <li><a href="#lookup">Lookup</a></li>
+      <li><a href="#method">Model</a></li>
+    </ul>
+    <button type="button" class="theme-toggle" aria-label="Switch to light theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M20.7 14.6A8.6 8.6 0 019.4 3.3a8.6 8.6 0 1011.3 11.3z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="dash-head">
+  <div class="page">
+    <p class="crumb"><a href="../#projects">Projects</a></p>
+    <h1>NYC Property Tax: A Horizontal-Equity Audit</h1>
+    <p class="lede">Horizontal equity requires that similar properties carry similar tax burdens. This dashboard tests whether New York’s assessment roll meets that standard by measuring each of 1.1 million properties against a peer group of comparable properties rather than a citywide benchmark.</p>
+    <p class="byline">A three-person course project for Machine Learning for Public Policy at the University of Chicago, spring 2026, by <strong>Ahmed Raza Khan Lodhi</strong>, <strong>Muhammad Faizan Imran</strong> and <strong>Rodrigo França Chaves</strong>. Data: NYC Department of Finance assessment rolls, FY2020 to FY2026. <a href="https://github.com/Rodrigofch7/nyc_property_taxes_local">Code on GitHub</a>.</p>
+  </div>
+</header>
+
+<main id="main">
+  <section class="dsec" id="finding" aria-labelledby="finding-h">
+    <div class="page">
+      <h2 id="finding-h"><span data-fill="pctOutside">43%</span> of properties sit more than 15% from their peer-group median</h2>
+      <div class="prose">
+        <p>Each property’s FY2026 assessed value per square foot is compared with the median of its peer group. A property more than 15% above the median is labeled overvalued, more than 15% below it undervalued, and fairly valued otherwise.</p>
+      </div>
+      <figure>
+        <div class="chart finding-bar" id="finding-chart"></div>
+        <figcaption><span data-fill="labeled">1,097,559</span> properties labeled for FY2026. Another <span data-fill="unknown">12,886</span> have no positive assessed value or too few comparable properties to label.</figcaption>
+      </figure>
+      <div class="caveat prose"><p>Both the peer definition and the 15% threshold are the team’s choices, so the figure measures dispersion within comparable groups rather than proven misassessment.</p></div>
+    </div>
+  </section>
+
+  <section class="dsec" id="peers" aria-labelledby="peers-h">
+    <div class="page">
+      <h2 id="peers-h">How peer groups are defined</h2>
+      <div class="prose">
+        <p>A citywide benchmark is uninformative when a Manhattan co-op and a Queens two-family home fall into the same comparison. Each property is therefore compared with properties that share six characteristics: borough, building class, tax class, decade built, residential floor area (one of five size bands) and FY2025 market value (one of 20 value bands).</p>
+        <p>When that group has fewer than 10 members, the comparison falls back to a coarser group: it drops the size band, then the decade, then the value band, and finally compares within borough and building class alone. Most properties never need the fallback.</p>
+      </div>
+      <figure>
+        <div class="chart" id="levels-chart"></div>
+        <figcaption>Labeled properties by the level at which they found at least 10 peers.</figcaption>
+      </figure>
+      <div class="prose">
+        <p style="margin-top:28px">The number of value bands matters most. With five bands, one peer group of mid-size two-family homes in Queens built in the 1940s spanned $475k in market value; with 20 bands, the same group spans $48k.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="dsec" id="boroughs" aria-labelledby="boroughs-h">
+    <div class="page">
+      <h2 id="boroughs-h">Across boroughs and building types</h2>
+      <div class="prose"><p id="boro-sentence">The share outside the band varies by borough.</p></div>
+      <ul class="legend" aria-label="Labels">
+        <li><span class="sw u"></span>Undervalued: more than 15% below the peer median</li>
+        <li><span class="sw f"></span>Fairly valued</li>
+        <li><span class="sw o"></span>Overvalued: more than 15% above</li>
+      </ul>
+      <div class="grid-2">
+        <figure>
+          <h3 style="margin-top:0">By borough</h3>
+          <div class="chart" id="boro-chart"></div>
+          <details class="tbl"><summary>Show as a table</summary><div id="boro-table"></div></details>
+        </figure>
+        <figure>
+          <h3 style="margin-top:0">The 15 most common building classes</h3>
+          <div class="chart" id="class-chart"></div>
+          <details class="tbl"><summary>Show as a table</summary><div id="class-table"></div></details>
+        </figure>
+      </div>
+      <h3>Assessed value per square foot</h3>
+      <div class="prose"><p>Undervalued properties sit mostly at lower values per square foot and overvalued ones at higher values, but the labels overlap across most of the range, because each property is judged against its peers rather than against a citywide level.</p></div>
+      <div class="controls">
+        <div class="field"><span class="lab" id="hist-boro-label">Borough</span>
+          <div class="seg" role="group" aria-labelledby="hist-boro-label" id="hist-boro"></div>
+        </div>
+      </div>
+      <figure>
+        <div class="chart" id="hist-chart"></div>
+        <figcaption>FY2026 assessed value per square foot. Values above the borough’s 99th percentile are counted in the last bar.</figcaption>
+        <details class="tbl"><summary>Show as a table</summary><div id="hist-table"></div></details>
+      </figure>
+    </div>
+  </section>
+
+  <section class="dsec" id="lookup" aria-labelledby="lookup-h">
+    <div class="page">
+      <h2 id="lookup-h">Look up a property</h2>
+      <div class="prose"><p>A sample of 1,000 properties: 60 for each combination of borough and label, plus the 100 properties from the first version of this dashboard. Search by BBL (the borough, block and lot number) or by street name.</p></div>
+      <form class="lookup-form" id="lookup-form" role="search">
+        <div class="field">
+          <label for="q">BBL or street</label>
+          <input type="search" id="q" list="bbl-list" name="q" placeholder="2039690020 or Glover Street…" autocomplete="off" spellcheck="false">
+          <datalist id="bbl-list"></datalist>
+        </div>
+        <button type="submit" class="btn">Look up</button>
+      </form>
+      <div class="controls" style="margin-top:14px">
+        <div class="field"><span class="lab" id="ex-label">Examples</span>
+          <div class="btn-row" role="group" aria-labelledby="ex-label" id="examples"></div>
+        </div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <ul class="matches" id="matches" aria-label="Matching properties"></ul>
+
+      <div class="result" id="result" hidden>
+        <h3 id="r-title"></h3>
+        <p class="byline" id="r-sub"></p>
+        <dl class="facts" id="r-facts"></dl>
+        <p class="verdict" id="r-verdict"></p>
+        <div class="grid-2">
+          <figure>
+            <h3>Against its peer group, FY2026</h3>
+            <div class="chart" id="peer-chart"></div>
+            <figcaption id="peer-cap"></figcaption>
+          </figure>
+          <figure>
+            <h3>Assessed value and label, FY2020 to FY2026</h3>
+            <div class="chart" id="hist-prop-chart"></div>
+            <figcaption>Each year is labeled with the same peer definition. Hollow points have no label for that year.</figcaption>
+            <details class="tbl"><summary>Show as a table</summary><div id="hist-prop-table"></div></details>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dsec" id="method" aria-labelledby="method-h">
+    <div class="page">
+      <h2 id="method-h">Predicting next year’s label</h2>
+      <div class="prose">
+        <p>The second half of the project asks whether the FY2026 label can be predicted from information available a year earlier. The model uses <span data-fill="nFeatures">138</span> features built from FY2020 to FY2025 data, grouped as follows.</p>
+      </div>
+      <ul class="feat-list">
+        <li>Location: borough, ZIP code, zoning, building class, and assessment relative to the ZIP median</li>
+        <li>Physical characteristics: floor area, lot area, age, floor area per unit, lot coverage</li>
+        <li>Assessment level: value per square foot, market to assessed ratio, position relative to the building class median</li>
+        <li>Trends: year-over-year changes, acceleration, volatility, and whether the assessment sits at its legal cap</li>
+        <li>Earlier labels: overvalued or undervalued in each year from FY2020 to FY2025</li>
+        <li>Sales: last sale price, sale price per square foot, years since sale</li>
+        <li>Projections: a linear projection of the FY2026 assessment from earlier years, and one interaction of building age with value per square foot</li>
+      </ul>
+      <div class="prose">
+        <p style="margin-top:20px">LightGBM was tuned by random search with five-fold cross-validation on a 300,000-property subsample, with balanced class weights, and evaluated on a held-out 20% test set. The comparison below includes a baseline that always predicts the most common label.</p>
+      </div>
+      <div class="grid-2">
+        <figure>
+          <div id="models-table"></div>
+          <figcaption>Test set. Macro F1 weights the three labels equally, so it is the fairer comparison when one label dominates.</figcaption>
+        </figure>
+        <figure>
+          <div id="cm-table"></div>
+          <figcaption>LightGBM test-set predictions. Rows are actual labels; the share is of each actual label.</figcaption>
+        </figure>
+      </div>
+      <h3>Features used most often</h3>
+      <figure style="margin-top:8px">
+        <div class="chart" id="feat-chart"></div>
+        <figcaption>The 15 features LightGBM split on most often, out of <span data-fill="nFeatures">138</span>.</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer class="dsec">
+  <div class="page">
+    <p>Course project by Ahmed Raza Khan Lodhi, Muhammad Faizan Imran and Rodrigo França Chaves. Rodrigo designed the peer-group methodology, built the data pipeline and trained the models.</p>
+    <p>Data: NYC Department of Finance property assessment rolls and annualized sales. <a href="https://github.com/Rodrigofch7/nyc_property_taxes_local">Code and documentation</a>. <a href="../">Back to rodrigofch7.github.io</a>.</p>
+  </div>
+</footer>
+
+<script src="../assets/vendor/d3.v7.9.0.min.js"></script>
+<script src="../assets/dashboards.js"></script>
+<script src="data/nyc.js"></script>
+<script>
+(function(){
+  var D = window.NYC;
+  var LAB = { u: 'Undervalued', f: 'Fairly valued', o: 'Overvalued', '-': 'No label' };
+  var ORDER = ['u', 'f', 'o'];
+  var t = D.totals, labeled = t.labeled;
+  var outside = (t.overvalued + t.undervalued) / labeled;
+
+  // Fill the figures written into the text from the data, so the prose and the charts cannot disagree.
+  var fills = { pctOutside: Math.round(outside * 100) + '%', labeled: Dash.int(labeled), unknown: Dash.int(t.unknown), nFeatures: D.nFeatures };
+  document.querySelectorAll('[data-fill]').forEach(function(el){ el.textContent = fills[el.getAttribute('data-fill')]; });
+
+  // ── The finding: one bar of all labeled properties ──────────────────────────
+  var findingEl = document.getElementById('finding-chart');
+  Dash.onWidth(findingEl, function(w){
+    var parts = [{k:'u', n:t.undervalued}, {k:'f', n:t.fairly_valued}, {k:'o', n:t.overvalued}];
+    var x = d3.scaleLinear().domain([0, labeled]).range([0, w]), acc = 0;
+    parts.forEach(function(p){ p.x0 = acc; acc += p.n; });
+    var narrow = w < 560, barH = narrow ? 40 : 50, top = narrow ? 0 : 46, H = narrow ? barH + 3 * 24 + 8 : top + barH;
+    var svg = d3.select(findingEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
+      .attr('aria-label', parts.map(function(p){ return LAB[p.k] + ' ' + Dash.pct(p.n / labeled) + ', ' + Dash.int(p.n) + ' properties'; }).join('; '));
+    var g = svg.selectAll('g').data(parts).join('g');
+    g.append('rect').attr('class', function(p){ return p.k; })
+      .attr('x', function(p){ return x(p.x0) + (p.x0 ? 1 : 0); }).attr('y', top)
+      .attr('width', function(p){ return Math.max(0, x(p.n) - x(0) - (p.x0 ? 1 : 0) - (p.x0 + p.n < labeled ? 1 : 0)); })
+      .attr('height', barH).attr('rx', 3);
+    if (narrow){
+      g.append('rect').attr('class', function(p){ return p.k; }).attr('x', 0).attr('y', function(p, i){ return barH + 14 + i * 24; })
+        .attr('width', 10).attr('height', 10).attr('rx', 2);
+      g.append('text').attr('x', 18).attr('y', function(p, i){ return barH + 23 + i * 24; })
+        .html(function(p){ return '<tspan class="lbl">' + LAB[p.k] + '</tspan> ' + Dash.pct(p.n / labeled) + ', ' + Dash.int(p.n); });
+    } else {
+      g.append('text').attr('class', 'lbl').attr('x', function(p){ return x(p.x0) + 2; }).attr('y', 16).text(function(p){ return LAB[p.k]; });
+      g.append('text').attr('x', function(p){ return x(p.x0) + 2; }).attr('y', 34)
+        .text(function(p){ return Dash.pct(p.n / labeled) + ', ' + Dash.int(p.n); });
+    }
+  });
+
+  // ── Fallback levels ─────────────────────────────────────────────────────────
+  var LEVELS = ['All six characteristics', 'Without the size band', 'Without size band or decade', 'Borough, building class and tax class', 'Borough and building class only'];
+  var levelsEl = document.getElementById('levels-chart');
+  Dash.onWidth(levelsEl, function(w){
+    var rows = D.levelCounts.map(function(n, i){ return { name: LEVELS[i], n: n }; });
+    hbars(levelsEl, w, rows, { labelW: Math.min(280, w * 0.42), valueW: 120, rowH: 34, strong: true,
+      value: function(r){ return Dash.int(r.n) + ' (' + Dash.pct(r.n / labeled) + ')'; },
+      aria: rows.map(function(r){ return r.name + ': ' + Dash.int(r.n); }).join('; ') });
+  });
+
+  // Horizontal bars with a label column; below 560 px the label sits above its bar.
+  function hbars(el, w, rows, o){
+    var narrow = w < 560, labelW = narrow ? 0 : o.labelW, rowH = narrow ? 40 : o.rowH, barY = narrow ? 20 : (o.barY || 8), barH = narrow ? 12 : o.rowH - 2 * (o.barY || 8);
+    var x = d3.scaleLinear().domain([0, d3.max(rows, function(r){ return r.n; })]).range([0, w - labelW - o.valueW]);
+    var svg = d3.select(el).html('').append('svg').attr('viewBox', [0, 0, w, rows.length * rowH]).attr('role', 'img').attr('aria-label', o.aria);
+    var g = svg.selectAll('g').data(rows).join('g').attr('transform', function(r, i){ return 'translate(0,' + i * rowH + ')'; });
+    var t = g.append('text').attr('x', narrow ? 0 : (o.strong ? 0 : labelW - 10)).attr('y', narrow ? 13 : rowH / 2 + 4)
+      .attr('text-anchor', narrow || o.strong ? 'start' : 'end').text(function(r){ return r.name; });
+    if (o.strong) t.attr('class', 'lbl').style('font-weight', 500); else t.style('fill', 'var(--ink-2)');
+    g.append('rect').attr('x', labelW).attr('y', barY).attr('height', barH).attr('rx', 2).style('fill', 'var(--bar)')
+      .attr('width', function(r){ return Math.max(2, x(r.n)); });
+    g.append('text').attr('x', function(r){ return labelW + Math.max(2, x(r.n)) + 8; }).attr('y', barY + barH / 2 + 4).text(o.value);
+  }
+
+  // ── Stacked 100% bars, used for boroughs and building classes ───────────────
+  function stacked(el, rows, nameOf, aria){
+    Dash.onWidth(el, function(w){
+      var labelW = 112, rowH = 30, gap = 6, H = rows.length * (rowH + gap);
+      var x = d3.scaleLinear().domain([0, 1]).range([labelW, w]);
+      var svg = d3.select(el).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img').attr('aria-label', aria);
+      var g = svg.selectAll('g.row').data(rows).join('g').attr('class', 'row').attr('transform', function(r, i){ return 'translate(0,' + i * (rowH + gap) + ')'; });
+      g.append('text').attr('class', 'lbl').attr('x', 0).attr('y', rowH / 2 + 5).style('font-weight', 500).text(nameOf);
+      g.each(function(r){
+        var tot = r.u + r.f + r.o, acc = 0, row = d3.select(this);
+        ORDER.forEach(function(k, i){
+          var share = r[k] / tot, x0 = x(acc), x1 = x(acc + share); acc += share;
+          var seg = row.append('rect').attr('class', k).attr('x', x0 + (i ? 1 : 0)).attr('y', 0)
+            .attr('width', Math.max(0, x1 - x0 - (i ? 1 : 0) - (i < 2 ? 1 : 0))).attr('height', rowH).attr('rx', 2)
+            .datum({ name: nameOf(r), k: k, n: r[k], share: share });
+          Dash.bindTip(seg, function(d){ return '<b>' + Dash.esc(d.name) + '</b><br>' + LAB[d.k] + ': ' + Dash.pct(d.share) + ' (' + Dash.int(d.n) + ')'; });
+          if (x1 - x0 > 44) row.append('text').attr('class', 'lbl-in in-' + k).attr('x', x0 + 8).attr('y', rowH / 2 + 5).attr('pointer-events', 'none').text(Math.round(share * 100) + '%');
+        });
+      });
+    });
+  }
+  function shareTable(el, rows, nameLabel, nameOf){
+    Dash.table(el, { cols: [
+      { key: 'name', label: nameLabel },
+      { key: 'u', label: 'Undervalued', right: true, fmt: function(v, r){ return Dash.pct(v / r.tot) + ' (' + Dash.int(v) + ')'; } },
+      { key: 'f', label: 'Fairly valued', right: true, fmt: function(v, r){ return Dash.pct(v / r.tot) + ' (' + Dash.int(v) + ')'; } },
+      { key: 'o', label: 'Overvalued', right: true, fmt: function(v, r){ return Dash.pct(v / r.tot) + ' (' + Dash.int(v) + ')'; } }
+    ], rows: rows.map(function(r){ return { name: nameOf(r), u: r.u, f: r.f, o: r.o, tot: r.u + r.f + r.o }; }) });
+  }
+  var boroName = function(r){ return r.boro; };
+  stacked(document.getElementById('boro-chart'), D.byBoro, boroName, 'Share of each label by borough');
+  shareTable(document.getElementById('boro-table'), D.byBoro, 'Borough', boroName);
+  var FAMILY = { A: 'one family', B: 'two family', C: 'walk-up', D: 'elevator', R: 'condo' };
+  var className = function(r){ return r.cls + (FAMILY[r.cls[0]] ? ' ' + FAMILY[r.cls[0]] : ''); };
+  stacked(document.getElementById('class-chart'), D.byClass, className, 'Share of each label for the 15 most common building classes');
+  shareTable(document.getElementById('class-table'), D.byClass, 'Building class', className);
+
+  // The borough sentence is written from the data.
+  var shares = D.byBoro.map(function(r){ return { boro: r.boro, s: (r.u + r.o) / (r.u + r.f + r.o) }; }).sort(function(a, b){ return a.s - b.s; });
+  document.getElementById('boro-sentence').textContent = 'The share outside the band ranges from ' + Dash.pct(shares[0].s, 0) + ' in ' + shares[0].boro +
+    ' to ' + Dash.pct(shares[shares.length - 1].s, 0) + ' in ' + shares[shares.length - 1].boro + '.';
+
+  // ── Histogram of value per square foot, by borough ──────────────────────────
+  var histEl = document.getElementById('hist-chart'), segEl = document.getElementById('hist-boro'), curBoro = 'Manhattan';
+  Object.keys(D.hist).forEach(function(b){
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = b; btn.setAttribute('aria-pressed', b === curBoro);
+    btn.addEventListener('click', function(){ curBoro = b; segEl.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x.textContent === b); }); drawHist(histEl.getBoundingClientRect().width); histTable(); });
+    segEl.appendChild(btn);
+  });
+  function drawHist(w){
+    var h = D.hist[curBoro], n = h.u.length, H = 260, m = { t: 10, r: 8, b: 34, l: 56 };
+    var bins = d3.range(n).map(function(i){ return { x0: h.edges[i], x1: h.edges[i + 1], u: h.u[i], f: h.f[i], o: h.o[i] }; });
+    var x = d3.scaleLinear().domain([h.edges[0], h.edges[n]]).range([m.l, w - m.r]);
+    var y = d3.scaleLinear().domain([0, d3.max(bins, function(b){ return b.u + b.f + b.o; })]).nice().range([H - m.b, m.t]);
+    var svg = d3.select(histEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
+      .attr('aria-label', 'Histogram of FY2026 assessed value per square foot in ' + curBoro + ', split by label');
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('class', 'gridline').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 8).attr('y', function(v){ return y(v) + 4; }).attr('text-anchor', 'end').text(d3.format('~s'));
+    svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(w / 110))).tickFormat(function(v){ return '$' + v; }).tickSizeOuter(0))
+      .call(function(g){ g.select('.domain').attr('class', 'axisline'); g.selectAll('.tick line').attr('class', 'axisline'); });
+    var col = svg.append('g').selectAll('g').data(bins).join('g');
+    col.each(function(b){
+      var acc = 0, gg = d3.select(this), bw = Math.max(1, x(b.x1) - x(b.x0) - 1);
+      ORDER.forEach(function(k){
+        if (!b[k]) return;
+        gg.append('rect').attr('class', k).attr('x', x(b.x0) + 0.5).attr('width', bw).attr('y', y(acc + b[k])).attr('height', Math.max(0, y(acc) - y(acc + b[k]) - (acc ? 1 : 0)));
+        acc += b[k];
+      });
+      gg.append('rect').attr('x', x(b.x0)).attr('width', bw + 1).attr('y', m.t).attr('height', H - m.b - m.t).attr('fill', 'transparent')
+        .datum(b).call(Dash.bindTip, function(d){ return '<b>$' + d.x0.toFixed(0) + ' to $' + d.x1.toFixed(0) + ' per sq ft</b><br>' +
+          ORDER.map(function(k){ return LAB[k] + ': ' + Dash.int(d[k]); }).join('<br>'); });
+    });
+  }
+  Dash.onWidth(histEl, drawHist);
+  function histTable(){
+    var h = D.hist[curBoro];
+    Dash.table(document.getElementById('hist-table'), { caption: curBoro + ', properties per range of assessed value per square foot',
+      cols: [{ key: 'r', label: 'Per sq ft' }].concat(ORDER.map(function(k){ return { key: k, label: LAB[k], right: true, fmt: Dash.int }; })),
+      rows: h.u.map(function(_, i){ var last = i === h.u.length - 1;
+        return { r: '$' + h.edges[i].toFixed(0) + (last ? ' and above' : ' to $' + h.edges[i + 1].toFixed(0)), u: h.u[i], f: h.f[i], o: h.o[i] }; }) });
+  }
+  histTable();
+
+  // ── Lookup ──────────────────────────────────────────────────────────────────
+  var byBbl = {}; D.props.forEach(function(p){ byBbl[p.bbl] = p; });
+  var dl = document.getElementById('bbl-list');
+  D.props.slice().sort(function(a, b){ return a.bbl < b.bbl ? -1 : 1; }).forEach(function(p){
+    var o = document.createElement('option'); o.value = p.bbl; o.label = (p.street ? p.street + ', ' : '') + p.boro; dl.appendChild(o);
+  });
+  var exEl = document.getElementById('examples');
+  [['f', 'Fairly valued'], ['o', 'Overvalued'], ['u', 'Undervalued']].forEach(function(e){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = e[1] + ' example';
+    b.addEventListener('click', function(){ document.getElementById('q').value = D.examples[e[0]]; show(D.examples[e[0]]); });
+    exEl.appendChild(b);
+  });
+  var status = document.getElementById('status'), matchesEl = document.getElementById('matches');
+  document.getElementById('lookup-form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var q = document.getElementById('q').value.trim();
+    matchesEl.innerHTML = '';
+    if (!q){ status.textContent = 'Enter a BBL or a street name.'; return; }
+    var digits = q.replace(/\D/g, '');
+    if (byBbl[digits]) return show(digits);
+    var hits = D.props.filter(function(p){ return p.street.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+    if (!hits.length){ status.textContent = 'No property in the sample matches “' + q + '”. Try a street name or one of the examples.'; return; }
+    if (hits.length === 1) return show(hits[0].bbl);
+    status.textContent = hits.length + ' properties in the sample match “' + q + '”.' + (hits.length > 12 ? ' Showing the first 12.' : '');
+    hits.slice(0, 12).forEach(function(p){
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn'; b.textContent = p.street + ', ' + p.boro + ' (' + p.bbl + ')';
+      b.addEventListener('click', function(){ show(p.bbl); });
+      li.appendChild(b); matchesEl.appendChild(li);
+    });
+  });
+
+  var SIZE = { xs: '1 (smallest)', sm: '2', md: '3', lg: '4', xl: '5 (largest)' };
+  function peerText(p){
+    var g = p.group, parts = [p.boro, 'building class ' + p.cls, 'tax class ' + p.tax];
+    var dec = g.decade === '0' ? 'year built unknown' : 'built in the ' + g.decade + 's';
+    var size = 'size band ' + SIZE[g.size] + ' of 5', val = 'value band ' + g.value.slice(1) + ' of 20';
+    var lvl = p.peer.lvl;
+    if (lvl === 0) parts.push(dec, size, val);
+    if (lvl === 1) parts.push(dec, val);
+    if (lvl === 2) parts.push(val);
+    return parts.join(', ');
+  }
+  // The property on screen is kept in the address (?bbl=), so a lookup can be linked to.
+  function show(bbl, quiet){
+    var p = byBbl[bbl]; if (!p) return;
+    if (!quiet) try { history.replaceState(null, '', '?bbl=' + bbl + location.hash); } catch(e){}
+    matchesEl.innerHTML = '';
+    var res = document.getElementById('result'); res.hidden = false;
+    var lab = p.lab[6], vps = p.av[6] / p.sqft, med = p.peer.med, diff = vps / med - 1;
+    document.getElementById('r-title').textContent = 'BBL ' + p.bbl;
+    document.getElementById('r-sub').textContent = [p.street, p.boro, p.zip].filter(Boolean).join(', ');
+    var facts = [['Building class', p.cls], ['Tax class', p.tax], ['Built', p.built || 'Unknown'], ['Gross floor area', Dash.int(p.sqft) + ' sq ft'],
+                 ['Units', p.units == null ? 'n/a' : p.units], ['Floors', p.floors == null ? 'n/a' : p.floors], ['FY2026 assessed value', Dash.money(p.av[6])], ['Per sq ft', '$' + vps.toFixed(2)]];
+    document.getElementById('r-facts').innerHTML = facts.map(function(f){ return '<div><dt>' + f[0] + '</dt><dd>' + Dash.esc(f[1]) + '</dd></div>'; }).join('');
+    var dir = diff >= 0 ? 'above' : 'below';
+    document.getElementById('r-verdict').innerHTML = '<span class="tag"><span class="sw ' + lab + '"></span>' + LAB[lab] + '</span> Assessed at $' + vps.toFixed(2) +
+      ' per square foot, ' + Math.abs(diff * 100).toFixed(0) + '% ' + dir + ' the median of its ' + Dash.int(p.peer.n) + ' peers ($' + med.toFixed(2) + ').';
+    document.getElementById('peer-cap').textContent = 'Peers: ' + peerText(p) + ' (' + Dash.int(p.peer.n) + ' properties). Shaded: within 15% of the peer median. Line: the middle half of peers.';
+    status.textContent = 'Showing BBL ' + p.bbl + '.';
+    drawPeer(p); drawPropHist(p);
+    Dash.table(document.getElementById('hist-prop-table'), { cols: [
+      { key: 'fy', label: 'Fiscal year' }, { key: 'av', label: 'Assessed value', right: true, fmt: Dash.money }, { key: 'lab', label: 'Label', fmt: function(v){ return LAB[v]; } }
+    ], rows: p.av.map(function(v, i){ return { fy: 'FY' + (2020 + i), av: v, lab: p.lab[i] }; }) });
+  }
+  var peerEl = document.getElementById('peer-chart'), propHistEl = document.getElementById('hist-prop-chart'), cur = null;
+  function drawPeer(p){
+    cur = p; var w = peerEl.getBoundingClientRect().width || 500, H = 150, m = { l: 12, r: 12 };
+    var vps = p.av[6] / p.sqft, q = p.peer, lo = q.med * 0.85, hi = q.med * 1.15;
+    var dmin = Math.min(q.p25, vps, lo), dmax = Math.max(q.p75, vps, hi), pad = (dmax - dmin) * 0.12;
+    var x = d3.scaleLinear().domain([Math.max(0, dmin - pad), dmax + pad]).range([m.l, w - m.r]);
+    var svg = d3.select(peerEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
+      .attr('aria-label', 'This property at $' + vps.toFixed(2) + ' per square foot; peer median $' + q.med.toFixed(2) + '; middle half of peers $' + q.p25.toFixed(2) + ' to $' + q.p75.toFixed(2));
+    var yb = 70;
+    svg.append('rect').attr('x', x(lo)).attr('width', x(hi) - x(lo)).attr('y', 34).attr('height', 72).style('fill', 'var(--lab-f)').style('opacity', 0.28).attr('rx', 3);
+    svg.append('line').attr('x1', x(q.p25)).attr('x2', x(q.p75)).attr('y1', yb).attr('y2', yb).style('stroke', 'var(--ink-3)').style('stroke-width', 4).style('stroke-linecap', 'round');
+    svg.append('line').attr('x1', x(q.med)).attr('x2', x(q.med)).attr('y1', yb - 16).attr('y2', yb + 16).style('stroke', 'var(--ink)').style('stroke-width', 2);
+    svg.append('text').attr('x', x(q.med)).attr('y', 26).attr('text-anchor', 'middle').text('Peer median $' + q.med.toFixed(0));
+    svg.append('circle').attr('cx', x(vps)).attr('cy', yb).attr('r', 8).attr('class', p.lab[6]).style('stroke', 'var(--bg)').style('stroke-width', 2);
+    svg.append('text').attr('class', 'lbl').attr('x', x(vps)).attr('y', yb + 36).attr('text-anchor', x(vps) > w * 0.75 ? 'end' : x(vps) < w * 0.25 ? 'start' : 'middle').text('This property $' + vps.toFixed(0));
+    svg.append('g').attr('transform', 'translate(0,' + (H - 18) + ')').call(d3.axisBottom(x).ticks(5).tickFormat(function(v){ return '$' + v; }).tickSizeOuter(0))
+      .call(function(g){ g.select('.domain').attr('class', 'axisline'); g.selectAll('.tick line').attr('class', 'axisline'); });
+  }
+  function drawPropHist(p){
+    var w = propHistEl.getBoundingClientRect().width || 500, H = 220, m = { t: 14, r: 64, b: 30, l: 58 };
+    var pts = p.av.map(function(v, i){ return { fy: 2020 + i, v: v, lab: p.lab[i] }; }).filter(function(d){ return d.v != null; });
+    var x = d3.scalePoint().domain(d3.range(2020, 2027)).range([m.l, w - m.r]).padding(0.2);
+    var ext = d3.extent(pts, function(d){ return d.v; }), pad = (ext[1] - ext[0]) * 0.25 || ext[1] * 0.1;
+    var y = d3.scaleLinear().domain([Math.max(0, ext[0] - pad), ext[1] + pad]).nice().range([H - m.b, m.t]);
+    var svg = d3.select(propHistEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
+      .attr('aria-label', 'Assessed value from FY2020 to FY2026: ' + pts.map(function(d){ return 'FY' + d.fy + ' ' + Dash.money(d.v) + ' ' + LAB[d.lab]; }).join('; '));
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('class', 'gridline').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 8).attr('y', function(v){ return y(v) + 4; }).attr('text-anchor', 'end').text(Dash.money);
+    svg.append('g').selectAll('text').data(x.domain()).join('text').attr('x', x).attr('y', H - 8).attr('text-anchor', 'middle').text(function(v){ return 'FY' + String(v).slice(2); });
+    svg.append('path').datum(pts).attr('d', d3.line().x(function(d){ return x(d.fy); }).y(function(d){ return y(d.v); }))
+      .style('fill', 'none').style('stroke', 'var(--ink-3)').style('stroke-width', 2);
+    var dots = svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', function(d){ return x(d.fy); }).attr('cy', function(d){ return y(d.v); }).attr('r', 6)
+      .attr('class', function(d){ return d.lab === '-' ? null : d.lab; }).style('fill', function(d){ return d.lab === '-' ? 'var(--bg)' : null; })
+      .style('stroke', function(d){ return d.lab === '-' ? 'var(--ink-3)' : 'var(--bg)'; }).style('stroke-width', 2);
+    Dash.bindTip(dots, function(d){ return '<b>FY' + d.fy + '</b><br>' + Dash.money(d.v) + '<br>' + LAB[d.lab]; });
+    var last = pts[pts.length - 1];
+    svg.append('text').attr('class', 'lbl').attr('x', x(last.fy) + 12).attr('y', y(last.v) + 4).text(Dash.money(last.v));
+  }
+  Dash.onWidth(peerEl, function(){ if (cur) drawPeer(cur); });
+  Dash.onWidth(propHistEl, function(){ if (cur) drawPropHist(cur); });
+
+  // ── Model ───────────────────────────────────────────────────────────────────
+  var models = D.models.concat([D.baseline]).sort(function(a, b){ return b.f1 - a.f1; });
+  Dash.table(document.getElementById('models-table'), { caption: 'Performance on the held-out test set', cols: [
+    { key: 'model', label: 'Model' }, { key: 'acc', label: 'Accuracy', right: true, fmt: function(v){ return v.toFixed(3); } },
+    { key: 'f1', label: 'Macro F1', right: true, fmt: function(v){ return v.toFixed(3); } }
+  ], rows: models });
+  var cm = D.confusion, names = ['Undervalued', 'Fairly valued', 'Overvalued'];
+  Dash.table(document.getElementById('cm-table'), { caption: 'Predicted label', cols: [{ key: 'a', label: 'Actual' }].concat(names.map(function(n, j){
+    return { key: 'c' + j, label: n, right: true, fmt: function(v, r){ var sh = v / r.tot; return Dash.int(v) + ' (' + Dash.pct(sh, sh < 0.01 ? 1 : 0) + ')'; } };
+  })), rows: cm.map(function(row, i){ return { a: names[i], c0: row[0], c1: row[1], c2: row[2], tot: row[0] + row[1] + row[2] }; }) });
+  document.querySelector('#cm-table table').classList.add('cm');
+
+  var featEl = document.getElementById('feat-chart');
+  Dash.onWidth(featEl, function(w){
+    var rows = D.features.map(function(r){ return { name: r.name, n: r.imp }; });
+    hbars(featEl, w, rows, { labelW: Math.min(300, w * 0.5), valueW: 70, rowH: 26, barY: 5,
+      value: function(r){ return Dash.int(r.n); },
+      aria: 'Top features by number of splits: ' + rows.map(function(r){ return r.name + ' ' + Dash.int(r.n); }).join('; ') });
+  });
+
+  // Open the page with the linked property, or an example.
+  var linked = new URLSearchParams(location.search).get('bbl');
+  if (linked && byBbl[linked]){ document.getElementById('q').value = linked; show(linked, true); } else show(D.examples.o, true);
+  status.textContent = '';
+})();
+</script>
+</body>
+</html>

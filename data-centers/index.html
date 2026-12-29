@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Centers Next Door | Rodrigo França Chaves</title>
+<meta name="description" content="45 Chicago-area data centers, dated by their first operation permit, against home values, housing costs and utility bills in the ZIP codes around them. Descriptive, not causal.">
+<link rel="canonical" href="https://rodrigofch7.github.io/data-centers/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0F161B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F6F5" media="(prefers-color-scheme: light)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<script>
+  (function(){ try{ var t = localStorage.getItem('theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  }catch(e){} })();
+</script>
+<link rel="stylesheet" href="../assets/dashboards.css">
+<style>
+  .q1{fill:var(--seq-1);} .q2{fill:var(--seq-2);} .q3{fill:var(--seq-3);} .q4{fill:var(--seq-4);} .q5{fill:var(--seq-5);} .q6{fill:var(--seq-6);} .q7{fill:var(--seq-7);} .qna{fill:var(--na);}
+  .map-wrap{position:relative; border:1px solid var(--rule); border-radius:6px; overflow:hidden; background:var(--surface); touch-action:none;}
+  .map-wrap svg{display:block; width:100%; height:auto; cursor:grab;}
+  .map-wrap svg:active{cursor:grabbing;}
+  .zip{stroke:var(--surface); stroke-width:0.4px; vector-effect:non-scaling-stroke;}
+  .zip:hover{stroke:var(--ink); stroke-width:1.2px;}
+  .outline{fill:none; stroke:var(--ink); stroke-width:1.4px; vector-effect:non-scaling-stroke; pointer-events:none;}
+  .outline.city{stroke-dasharray:4 3;}
+  .dot{fill:var(--mark); stroke:var(--surface); stroke-width:2px; cursor:pointer;}
+  .zoom-btns{position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:6px;}
+  .zoom-btns button{width:38px; height:38px; padding:0; background:var(--nav-bg); backdrop-filter:blur(6px); font-size:18px;}
+  .ramp{display:flex; flex-wrap:wrap; align-items:flex-start; gap:4px 0; margin:14px 0 0; font-size:13px; color:var(--ink-3); list-style:none; padding:0;}
+  .ramp li{display:flex; flex-direction:column; gap:4px; min-width:64px;}
+  .ramp .sw{width:100%; height:12px; border-radius:0;}
+  .ramp-title{font-size:14px; font-weight:600; color:var(--ink-2); margin:14px 0 0;}
+  .metric-select{width:min(420px, 100%);}
+  .pt{fill:var(--mark); stroke:var(--surface); stroke-width:2px;}
+  .pt-other{fill:var(--other);}
+  .diag{stroke:var(--ink-3); stroke-dasharray:5 4; stroke-width:1.2;}
+  .stat{font-size:15px; color:var(--ink-2); margin:12px 0 0;}
+  .stat strong{color:var(--ink);}
+  #dir-table td{white-space:nowrap;}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<nav aria-label="Primary">
+  <div class="page nav-inner">
+    <a class="nav-name" href="../">Rodrigo França Chaves</a>
+    <ul class="nav-links">
+      <li><a href="#facilities">Facilities</a></li>
+      <li><a href="#map">Map</a></li>
+      <li><a href="#openings">Around each opening</a></li>
+      <li><a href="#compare">Compare ZIP codes</a></li>
+    </ul>
+    <button type="button" class="theme-toggle" aria-label="Switch to light theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M20.7 14.6A8.6 8.6 0 019.4 3.3a8.6 8.6 0 1011.3 11.3z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="dash-head">
+  <div class="page">
+    <p class="crumb"><a href="../#projects">Projects</a></p>
+    <h1>Data Centers Next Door</h1>
+    <p class="lede">Data center construction around Chicago has accelerated, raising the question of what it does to nearby housing and household costs. This dashboard places 45 facilities, each dated by its first operation permit, against home values, housing costs and utility bills in the ZIP codes around them.</p>
+    <p class="byline">A four-person course project at the University of Chicago by <strong>Logan Burton</strong>, <strong>Sinan Grehan</strong>, <strong>Carlos Eduardo Vargas</strong> and <strong>Rodrigo França Chaves</strong>. <a href="https://github.com/Rodrigofch7/data-centers-urban-effects">Code on GitHub</a>.</p>
+    <dl class="facts" id="facts"></dl>
+    <div class="caveat prose"><p>The design is descriptive rather than causal: a facility opening near rising prices is not evidence that it caused them.</p></div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="dsec" id="facilities" aria-labelledby="facilities-h">
+    <div class="page">
+      <h2 id="facilities-h">The facilities</h2>
+      <div class="prose"><p>Listings were scraped from Data Center Map. A facility enters the dashboard when it can be matched to a first operation permit, taken from public air-permit filings for backup generators, which dates when it began operating or developing. Each is placed in its ZIP code.</p></div>
+      <div class="grid-2">
+        <figure>
+          <h3 style="margin-top:0">First operation permits by year</h3>
+          <div class="chart" id="year-chart"></div>
+        </figure>
+        <figure>
+          <h3 style="margin-top:0">By operator</h3>
+          <div class="chart" id="op-chart"></div>
+        </figure>
+      </div>
+      <h3>Facility directory</h3>
+      <div class="prose"><p>Home values are Zillow’s typical value for the ZIP code, the year before and the year after the permit. The metro change is the median change across Chicago-metro ZIP codes over the same two years.</p></div>
+      <details class="tbl"><summary>Show all 45 facilities</summary><div id="dir-table"></div></details>
+      <p class="note">The housing cost score summarizes the ACS distribution of monthly housing costs on a scale of 1 to 13 (a higher score means more households in higher cost brackets). “Before” and “after” are five-year estimates ending the year before and the year after the permit; the two windows share three years, so the change between them is small by construction. Blank cells have no estimate.</p>
+    </div>
+  </section>
+
+  <section class="dsec" id="map" aria-labelledby="map-h">
+    <div class="page">
+      <h2 id="map-h">Map</h2>
+      <div class="prose"><p>The <span data-fill="nzips">660</span> ZIP codes cover northern Illinois and neighboring parts of Indiana, Wisconsin, Iowa and Michigan; <span data-fill="metroZips">376</span> of them are in the Chicago metro area. Colors divide the ZIP codes into seven groups of equal size for the chosen measure.</p></div>
+      <div class="controls">
+        <div class="field"><label for="metric">Measure</label><select id="metric" class="metric-select"></select></div>
+        <label class="check"><input type="checkbox" id="show-dots" checked> Data centers</label>
+        <label class="check"><input type="checkbox" id="show-cook" checked> Cook County</label>
+        <label class="check"><input type="checkbox" id="show-city" checked> City of Chicago</label>
+      </div>
+      <figure>
+        <div class="map-wrap">
+          <div id="map-chart"></div>
+          <div class="zoom-btns">
+            <button type="button" class="btn" id="zin" aria-label="Zoom in">+</button>
+            <button type="button" class="btn" id="zout" aria-label="Zoom out">&minus;</button>
+            <button type="button" class="btn" id="zreset" aria-label="Reset the map view" style="font-size:13px">&#8634;</button>
+          </div>
+        </div>
+        <p class="ramp-title" id="ramp-title"></p>
+        <ul class="ramp" id="ramp" aria-label="Color groups"></ul>
+        <figcaption>Drag to move the map; use the buttons, a pinch, or Ctrl and scroll to zoom. Dots mark ZIP codes with a data center, sized by count and placed at the ZIP code’s center, not at the facility’s address. Solid line: Cook County. Dashed line: City of Chicago. ZIP codes on the edge are clipped to the study area, but their figures describe the whole ZIP code.</figcaption>
+        <details class="tbl"><summary>Show the map data as a table</summary><div id="map-table"></div></details>
+      </figure>
+    </div>
+  </section>
+
+  <section class="dsec" id="openings" aria-labelledby="openings-h">
+    <div class="page">
+      <h2 id="openings-h">Home values around each opening</h2>
+      <div class="prose">
+        <p>Most ZIP codes gained value over these years, so a rise near a new facility says little on its own. The chart compares each facility’s ZIP code with the median Chicago-metro ZIP code over the same two years: points above the diagonal rose faster than the metro, points below it rose more slowly.</p>
+        <p id="openings-sentence"></p>
+      </div>
+      <figure>
+        <ul class="legend"><li><span class="sw mark"></span>Facility ZIP code; larger dots hold more than one facility permitted that year</li></ul>
+        <div class="chart" id="open-chart"></div>
+        <figcaption>Change in Zillow’s typical home value from the year before the permit to the year after. The facility permitted in 2000 has no value for 1999 and is not shown.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="dsec" id="compare" aria-labelledby="compare-h">
+    <div class="page">
+      <h2 id="compare-h">Compare ZIP codes</h2>
+      <div class="prose"><p>Pick any two measures to see how they move together across ZIP codes. A correlation across places describes where things coincide; it does not show that one causes the other.</p></div>
+      <div class="controls">
+        <div class="field"><label for="xm">Horizontal axis</label><select id="xm" class="metric-select"></select></div>
+        <div class="field"><label for="ym">Vertical axis</label><select id="ym" class="metric-select"></select></div>
+        <label class="check"><input type="checkbox" id="hl" checked> Highlight ZIP codes with a data center</label>
+      </div>
+      <p class="stat" id="corr" aria-live="polite"></p>
+      <figure>
+        <ul class="legend" id="scatter-legend"><li><span class="sw mark"></span>ZIP code with a data center</li><li><span class="sw other"></span>Other ZIP codes</li></ul>
+        <div class="chart" id="scatter-chart"></div>
+      </figure>
+      <div class="grid-2">
+        <figure><h3 style="margin-top:0" id="hx-title"></h3><div class="chart" id="hx"></div></figure>
+        <figure><h3 style="margin-top:0" id="hy-title"></h3><div class="chart" id="hy"></div></figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="dsec">
+  <div class="page">
+    <p>Course project by Logan Burton, Sinan Grehan, Carlos Eduardo Vargas and Rodrigo França Chaves. Rodrigo did the scraping, geocoding and dashboard.</p>
+    <p>Data: facility listings from Data Center Map; first operation permits from Business Insider’s dataset of air-permit filings; home values from Zillow Research; housing, utility and demographic measures from the American Community Survey through IPUMS NHGIS and the Census Bureau API; boundaries from Census TIGER/Line. <a href="https://github.com/Rodrigofch7/data-centers-urban-effects">Code and documentation</a>. <a href="../">Back to rodrigofch7.github.io</a>.</p>
+  </div>
+</footer>
+
+<script src="../assets/vendor/d3.v7.9.0.min.js"></script>
+<script src="../assets/dashboards.js"></script>
+<script src="data/dc.js"></script>
+<script>
+(function(){
+  var D = window.DC, F = D.facilities, Z = D.zips.features, M = D.metrics;
+  var byZip = {}; F.forEach(function(f){ (byZip[f.zip] = byZip[f.zip] || []).push(f); });
+
+  function fmtMetric(i, v){
+    if (v == null) return 'No estimate';
+    if (D.money.indexOf(i) >= 0) return Dash.money(v);
+    if (/\(%\)$/.test(M[i])) return v.toFixed(1) + '%';
+    if (/score/i.test(M[i])) return v.toFixed(2);
+    return Dash.int(v);
+  }
+  function fillSelect(sel, def){
+    D.metricGroups.forEach(function(g){
+      var og = document.createElement('optgroup'); og.label = g.group;
+      g.idx.forEach(function(i){ var o = document.createElement('option'); o.value = i; o.textContent = M[i]; if (i === def) o.selected = true; og.appendChild(o); });
+      sel.appendChild(og);
+    });
+  }
+
+  // ── Header figures, computed from the data ─────────────────────────────────
+  var years = F.map(function(f){ return f.year; });
+  var zipsWith = Object.keys(byZip).length;
+  var facts = [['Listings scraped', Dash.int(D.scraped)], ['Facilities with a permit', F.length], ['Permit years', d3.min(years) + ' to ' + d3.max(years)], ['ZIP codes with a facility', zipsWith + ' of ' + Z.length]];
+  document.getElementById('facts').innerHTML = facts.map(function(f){ return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('');
+  var fills = { nzips: Dash.int(Z.length), metroZips: Dash.int(D.metroZips) };
+  document.querySelectorAll('[data-fill]').forEach(function(el){ el.textContent = fills[el.getAttribute('data-fill')]; });
+
+  // ── Permits by year ────────────────────────────────────────────────────────
+  var yearEl = document.getElementById('year-chart');
+  Dash.onWidth(yearEl, function(w){
+    var yrs = d3.range(d3.min(years), d3.max(years) + 1), cnt = d3.rollup(F, function(v){ return v.length; }, function(f){ return f.year; });
+    var data = yrs.map(function(y){ return { y: y, n: cnt.get(y) || 0 }; });
+    var H = 220, m = { t: 10, r: 4, b: 28, l: 28 };
+    var x = d3.scaleBand().domain(yrs).range([m.l, w - m.r]).padding(0.18);
+    var y = d3.scaleLinear().domain([0, d3.max(data, function(d){ return d.n; })]).nice().range([H - m.b, m.t]);
+    var svg = d3.select(yearEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
+      .attr('aria-label', 'Facilities by year of first operation permit: ' + data.filter(function(d){ return d.n; }).map(function(d){ return d.y + ': ' + d.n; }).join('; '));
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('class', 'gridline').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 8).attr('y', function(v){ return y(v) + 4; }).attr('text-anchor', 'end').text(d3.format('d'));
+    var bars = svg.append('g').selectAll('rect').data(data.filter(function(d){ return d.n; })).join('rect')
+      .attr('x', function(d){ return x(d.y); }).attr('width', x.bandwidth()).attr('y', function(d){ return y(d.n); }).attr('height', function(d){ return y(0) - y(d.n); })
+      .attr('rx', 2).style('fill', 'var(--bar)');
+    Dash.bindTip(bars, function(d){ return '<b>' + d.y + '</b><br>' + d.n + (d.n === 1 ? ' facility' : ' facilities') + '<br>' +
+      F.filter(function(f){ return f.year === d.y; }).map(function(f){ return Dash.esc(f.operator); }).join('<br>'); });
+    svg.append('g').selectAll('text').data(yrs.filter(function(v){ return v % 5 === 0; })).join('text')
+      .attr('x', function(v){ return x(v) + x.bandwidth() / 2; }).attr('y', H - 8).attr('text-anchor', 'middle').text(String);
+  });
+
+  // ── By operator: the largest, then the rest folded together ────────────────
+  var opEl = document.getElementById('op-chart');
+  Dash.onWidth(opEl, function(w){
+    var counts = d3.rollups(F, function(v){ return v.length; }, function(f){ return f.operator; }).sort(function(a, b){ return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); });
+    var multi = counts.filter(function(c){ return c[1] > 1; }), single = counts.filter(function(c){ return c[1] === 1; });
+    var rows = multi.map(function(c){ return { name: c[0], n: c[1] }; }).concat([{ name: single.length + ' operators with one facility', n: single.length, list: single.map(function(c){ return c[0]; }) }]);
+    var labelW = Math.min(250, w * 0.52), rowH = 26, H = rows.length * rowH;
+    var x = d3.scaleLinear().domain([0, d3.max(rows, function(r){ return r.n; })]).range([0, w - labelW - 30]);
+    var svg = d3.select(opEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
+      .attr('aria-label', 'Facilities by operator: ' + rows.map(function(r){ return r.name + ' ' + r.n; }).join('; '));
+    var g = svg.selectAll('g').data(rows).join('g').attr('transform', function(r, i){ return 'translate(0,' + i * rowH + ')'; });
+    g.append('text').attr('x', labelW - 10).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').style('fill', 'var(--ink-2)').text(function(r){ return r.name; });
+    var b = g.append('rect').attr('x', labelW).attr('y', 5).attr('height', rowH - 10).attr('rx', 2).style('fill', 'var(--bar)').attr('width', function(r){ return x(r.n); });
+    Dash.bindTip(b.filter(function(r){ return r.list; }), function(r){ return '<b>One facility each</b><br>' + r.list.map(Dash.esc).join('<br>'); });
+    g.append('text').attr('x', function(r){ return labelW + x(r.n) + 6; }).attr('y', rowH / 2 + 4).text(function(r){ return r.n; });
+  });
+
+  // ── Directory ──────────────────────────────────────────────────────────────
+  function signedPct(v){ return v == null ? 'n/a' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%'; }
+  Dash.table(document.getElementById('dir-table'), { sortable: true, sortKey: 'year', sortDir: 1,
+    caption: 'All ' + F.length + ' facilities. Select a column heading to sort.',
+    cols: [
+      { key: 'operator', label: 'Operator' }, { key: 'address', label: 'Address' }, { key: 'zip', label: 'ZIP' },
+      { key: 'year', label: 'Permit', right: true },
+      { key: 'before', label: 'Value before', right: true, fmt: Dash.money }, { key: 'after', label: 'Value after', right: true, fmt: Dash.money },
+      { key: 'change', label: 'ZIP change', right: true, fmt: signedPct }, { key: 'metro', label: 'Metro change', right: true, fmt: signedPct },
+      { key: 'hcBefore', label: 'Cost score before', right: true, fmt: function(v){ return v == null ? '' : v.toFixed(2); } },
+      { key: 'hcAfter', label: 'Cost score after', right: true, fmt: function(v){ return v == null ? '' : v.toFixed(2); } }
+    ], rows: F });
+  var det = document.querySelector('#facilities details');
+  det.addEventListener('toggle', function(){ det.querySelector('summary').textContent = det.open ? 'Hide the facilities' : 'Show all ' + F.length + ' facilities'; });
+
+  // ── Map ────────────────────────────────────────────────────────────────────
+  var mapEl = document.getElementById('map-chart'), metricSel = document.getElementById('metric');
+  // The map's measure is kept in the address (?measure=), so a view can be linked to.
+  function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  var linkedM = M.map(slug).indexOf(new URLSearchParams(location.search).get('measure'));
+  fillSelect(metricSel, linkedM >= 0 ? linkedM : 2);
+  var mapW = 0, zoom, svgM, gZ, gO, gD, proj, path, curT = d3.zoomIdentity;
+  function drawMap(w){
+    // Tall enough to read, short enough that the whole map fits on a laptop screen below the controls.
+    mapW = w; var H = Math.round(Math.max(380, Math.min(720, w * 0.78, window.innerHeight - 185)));
+    proj = d3.geoMercator().fitExtent([[12, 12], [w - 12, H - 12]], D.zips); path = d3.geoPath(proj);
+    svgM = d3.select(mapEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
+      .attr('aria-label', 'Map of ' + Z.length + ' ZIP codes colored by the selected measure, with data center locations');
+    gZ = svgM.append('g'); gO = svgM.append('g'); gD = svgM.append('g');
+    gZ.selectAll('path').data(Z).join('path').attr('class', 'zip').attr('d', path);
+    gO.append('path').datum(D.outlines['Cook County']).attr('class', 'outline cook').attr('d', path);
+    gO.append('path').datum(D.outlines['Chicago']).attr('class', 'outline city').attr('d', path);
+    var dots = gD.selectAll('circle').data(Z.filter(function(z){ return z.properties.fac > 0; })).join('circle')
+      .attr('class', 'dot').attr('r', function(z){ return 4 + 2.6 * Math.sqrt(z.properties.fac); })
+      .attr('aria-label', function(z){ return 'ZIP ' + z.properties.zip + ', ' + z.properties.fac + ' facilities'; });
+    Dash.bindTip(dots, function(z){ var p = z.properties;
+      return '<b>ZIP ' + p.zip + (p.city ? ', ' + Dash.esc(p.city) : '') + '</b><br>' + (byZip[p.zip] || []).map(function(f){ return Dash.esc(f.operator) + ', ' + f.year; }).join('<br>'); });
+    Dash.bindTip(gZ.selectAll('path'), function(z){ var p = z.properties, i = +metricSel.value;
+      return '<b>ZIP ' + p.zip + '</b>' + (p.city ? ', ' + Dash.esc(p.city) : '') + (p.county ? '<br>' + Dash.esc(p.county) + ' County, ' + Dash.esc(p.state) : '') +
+        '<br>' + Dash.esc(M[i]) + ': ' + fmtMetric(i, p.m[i]) + (p.fac ? '<br>Data centers: ' + p.fac : ''); });
+    zoom = d3.zoom().scaleExtent([1, 14]).translateExtent([[0, 0], [w, H]])
+      .filter(function(ev){ return ev.type === 'wheel' ? (ev.ctrlKey || ev.metaKey) : !ev.button; })
+      .on('zoom', function(ev){ curT = ev.transform; place(); });
+    svgM.call(zoom).call(zoom.transform, curT);
+    paintMap(); place(); layers();
+  }
+  function place(){
+    gZ.attr('transform', curT); gO.attr('transform', curT);
+    gD.selectAll('circle').attr('cx', function(z){ return curT.applyX(proj([z.properties.lon, z.properties.lat])[0]); })
+      .attr('cy', function(z){ return curT.applyY(proj([z.properties.lon, z.properties.lat])[1]); });
+  }
+  function paintMap(){
+    var i = +metricSel.value, vals = Z.map(function(z){ return z.properties.m[i]; }).filter(function(v){ return v != null; });
+    var q = d3.scaleQuantile().domain(vals).range(d3.range(1, 8));
+    gZ.selectAll('path').attr('class', function(z){ var v = z.properties.m[i]; return 'zip ' + (v == null ? 'qna' : 'q' + q(v)); });
+    var br = q.quantiles(), ext = d3.extent(vals);
+    var edges = [ext[0]].concat(br).concat([ext[1]]);
+    document.getElementById('ramp-title').textContent = M[i];
+    document.getElementById('ramp').innerHTML = d3.range(7).map(function(k){
+      return '<li><span class="sw q' + (k + 1) + '" style="background:var(--seq-' + (k + 1) + ')"></span><span>' + fmtMetric(i, edges[k]) + '</span></li>'; }).join('') +
+      '<li style="min-width:auto; padding-left:8px"><span class="sw" style="visibility:hidden"></span><span>' + fmtMetric(i, ext[1]) + '</span></li>' +
+      (vals.length < Z.length ? '<li style="margin-left:18px"><span class="sw" style="background:var(--na); border:1px solid var(--rule)"></span><span>No estimate (' + (Z.length - vals.length) + ')</span></li>' : '');
+    Dash.table(document.getElementById('map-table'), { sortable: true, sortKey: 'v', sortDir: -1,
+      cols: [{ key: 'zip', label: 'ZIP' }, { key: 'city', label: 'City' }, { key: 'county', label: 'County' },
+             { key: 'fac', label: 'Data centers', right: true }, { key: 'v', label: M[i], right: true, fmt: function(v){ return fmtMetric(i, v); } }],
+      rows: Z.map(function(z){ var p = z.properties; return { zip: p.zip, city: p.city, county: p.county, fac: p.fac, v: p.m[i] }; }) });
+  }
+  function layers(){
+    gD.style('display', document.getElementById('show-dots').checked ? null : 'none');
+    gO.select('.cook').style('display', document.getElementById('show-cook').checked ? null : 'none');
+    gO.select('.city').style('display', document.getElementById('show-city').checked ? null : 'none');
+  }
+  metricSel.addEventListener('change', function(){
+    paintMap();
+    try { history.replaceState(null, '', '?measure=' + slug(M[+metricSel.value]) + location.hash); } catch(e){}
+  });
+  ['show-dots', 'show-cook', 'show-city'].forEach(function(id){ document.getElementById(id).addEventListener('change', layers); });
+  document.getElementById('zin').addEventListener('click', function(){ svgM.transition().duration(250).call(zoom.scaleBy, 1.6); });
+  document.getElementById('zout').addEventListener('click', function(){ svgM.transition().duration(250).call(zoom.scaleBy, 1 / 1.6); });
+  document.getElementById('zreset').addEventListener('click', function(){ svgM.transition().duration(250).call(zoom.transform, d3.zoomIdentity); });
+  Dash.onWidth(mapEl, drawMap);
+
+  // ── Around each opening ────────────────────────────────────────────────────
+  var pts = d3.groups(F.filter(function(f){ return f.change != null && f.metro != null; }), function(f){ return f.zip + '|' + f.year; })
+    .map(function(g){ return { key: g[0], fs: g[1], x: g[1][0].metro, y: g[1][0].change }; });
+  var nAll = d3.sum(pts, function(p){ return p.fs.length; }), nAbove = d3.sum(pts, function(p){ return p.y > p.x ? p.fs.length : 0; });
+  var diffs = []; pts.forEach(function(p){ p.fs.forEach(function(){ diffs.push(p.y - p.x); }); });
+  document.getElementById('openings-sentence').textContent = 'Of the ' + nAll + ' facilities with values on both sides of the permit, ' + nAbove +
+    ' sit in ZIP codes that rose faster than the metro and ' + (nAll - nAbove) + ' in ZIP codes that rose more slowly. The median difference is ' +
+    (d3.median(diffs) * 100).toFixed(1) + ' percentage points.';
+  var openEl = document.getElementById('open-chart');
+  Dash.onWidth(openEl, function(w){
+    var H = Math.min(520, Math.max(340, w * 0.55)), m = { t: 12, r: 16, b: 46, l: 58 };
+    var padded = function(a){ var e = d3.extent(a), pd = (e[1] - e[0]) * 0.06; return [e[0] - pd, e[1] + pd]; };
+    var dx = padded(pts.map(function(p){ return p.x; })), dy = padded(pts.map(function(p){ return p.y; }));
+    var x = d3.scaleLinear().domain(dx).range([m.l, w - m.r]).nice(), y = d3.scaleLinear().domain(dy).range([H - m.b, m.t]).nice();
+    var d0 = Math.max(x.domain()[0], y.domain()[0]), d1 = Math.min(x.domain()[1], y.domain()[1]);
+    var svg = d3.select(openEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
+      .attr('aria-label', 'Scatter of each facility ZIP code home value change against the metro median change over the same years');
+    var tf = function(v){ return Math.round(v * 100) + '%'; };
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('class', 'gridline').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 8).attr('y', function(v){ return y(v) + 4; }).attr('text-anchor', 'end').text(tf);
+    svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(6).tickFormat(tf).tickSizeOuter(0))
+      .call(function(g){ g.select('.domain').attr('class', 'axisline'); g.selectAll('.tick line').attr('class', 'axisline'); });
+    svg.append('text').attr('x', (m.l + w - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('Metro median ZIP code change, same two years');
+    svg.append('text').attr('transform', 'translate(14,' + (m.t + (H - m.b - m.t) / 2) + ') rotate(-90)').attr('text-anchor', 'middle').text('Facility ZIP code change');
+    svg.append('line').attr('class', 'diag').attr('x1', x(d0)).attr('y1', y(d0)).attr('x2', x(d1)).attr('y2', y(d1));
+    svg.append('text').attr('x', x(d1) - 2).attr('y', y(d1) - 8).attr('text-anchor', 'end').text('Same as the metro');
+    var c = svg.append('g').selectAll('circle').data(pts).join('circle').attr('class', 'pt').attr('cx', function(p){ return x(p.x); }).attr('cy', function(p){ return y(p.y); })
+      .attr('r', function(p){ return 5 + 2.5 * (p.fs.length - 1); });
+    Dash.bindTip(c, function(p){ var f = p.fs[0];
+      return '<b>ZIP ' + f.zip + ', permit ' + f.year + '</b><br>' + p.fs.map(function(g){ return Dash.esc(g.operator); }).join('<br>') +
+        '<br>Home value ' + Dash.money(f.before) + ' to ' + Dash.money(f.after) + ' (' + signedPct(f.change) + ')<br>Metro median ' + signedPct(f.metro); });
+  });
+
+  // ── Compare ZIP codes ──────────────────────────────────────────────────────
+  var xs = document.getElementById('xm'), ys = document.getElementById('ym'), hl = document.getElementById('hl');
+  fillSelect(xs, 13); fillSelect(ys, 2);
+  var scEl = document.getElementById('scatter-chart'), hxEl = document.getElementById('hx'), hyEl = document.getElementById('hy');
+  function pearson(a, b){ var n = a.length, ma = d3.mean(a), mb = d3.mean(b), sab = 0, saa = 0, sbb = 0;
+    for (var k = 0; k < n; k++){ var da = a[k] - ma, db = b[k] - mb; sab += da * db; saa += da * da; sbb += db * db; } return sab / Math.sqrt(saa * sbb); }
+  function drawScatter(w){
+    var i = +xs.value, j = +ys.value;
+    var data = Z.map(function(z){ return z.properties; }).filter(function(p){ return p.m[i] != null && p.m[j] != null; });
+    var r = pearson(data.map(function(p){ return p.m[i]; }), data.map(function(p){ return p.m[j]; }));
+    document.getElementById('corr').innerHTML = 'Correlation across <strong>' + data.length + '</strong> ZIP codes: <strong>' + (isFinite(r) ? r.toFixed(2) : 'n/a') + '</strong>';
+    var logX = /density/i.test(M[i]), logY = /density/i.test(M[j]);
+    var H = Math.min(520, Math.max(320, w * 0.55)), m = { t: 12, r: 16, b: 46, l: 66 };
+    var x = (logX ? d3.scaleLog() : d3.scaleLinear()).domain(d3.extent(data, function(p){ return p.m[i]; })).nice().range([m.l, w - m.r]);
+    var y = (logY ? d3.scaleLog() : d3.scaleLinear()).domain(d3.extent(data, function(p){ return p.m[j]; })).nice().range([H - m.b, m.t]);
+    var svg = d3.select(scEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img').attr('aria-label', 'Scatter of ' + M[j] + ' against ' + M[i] + ' across ZIP codes');
+    var fx = function(v){ return fmtMetric(i, v); }, fy = function(v){ return fmtMetric(j, v); };
+    var yt = logY ? y.ticks(4) : y.ticks(5), xt = logX ? x.ticks(5) : x.ticks(Math.max(3, Math.floor(w / 120)));
+    if (logX) xt = xt.filter(function(v){ return /^[125]/.test(String(v)); });
+    if (logY) yt = yt.filter(function(v){ return /^[125]/.test(String(v)); });
+    svg.append('g').selectAll('line').data(yt).join('line').attr('class', 'gridline').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').selectAll('text').data(yt).join('text').attr('x', m.l - 8).attr('y', function(v){ return y(v) + 4; }).attr('text-anchor', 'end').text(fy);
+    svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).tickValues(xt).tickFormat(fx).tickSizeOuter(0))
+      .call(function(g){ g.select('.domain').attr('class', 'axisline'); g.selectAll('.tick line').attr('class', 'axisline'); });
+    svg.append('text').attr('x', (m.l + w - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(M[i] + (logX ? ' (log scale)' : ''));
+    var on = hl.checked, sorted = data.slice().sort(function(a, b){ return (a.fac > 0) - (b.fac > 0); });
+    var c = svg.append('g').selectAll('circle').data(sorted).join('circle').attr('cx', function(p){ return x(p.m[i]); }).attr('cy', function(p){ return y(p.m[j]); })
+      .attr('r', function(p){ return on && p.fac ? 6 : 3.2; }).attr('class', function(p){ return on && p.fac ? 'pt' : 'pt-other'; })
+      .style('opacity', function(p){ return on && p.fac ? 1 : 0.7; });
+    Dash.bindTip(c, function(p){ return '<b>ZIP ' + p.zip + '</b>' + (p.city ? ', ' + Dash.esc(p.city) : '') + '<br>' + Dash.esc(M[i]) + ': ' + fx(p.m[i]) + '<br>' + Dash.esc(M[j]) + ': ' + fy(p.m[j]) + (p.fac ? '<br>Data centers: ' + p.fac : ''); });
+    document.getElementById('scatter-legend').style.display = on ? null : 'none';
+    hist(hxEl, i, document.getElementById('hx-title')); hist(hyEl, j, document.getElementById('hy-title'));
+  }
+  function hist(el, i, title){
+    title.textContent = 'Distribution: ' + M[i];
+    var w = el.getBoundingClientRect().width || 400, H = 180, m = { t: 8, r: 8, b: 30, l: 36 };
+    var vals = Z.map(function(z){ return z.properties.m[i]; }).filter(function(v){ return v != null; });
+    var x = d3.scaleLinear().domain(d3.extent(vals)).nice().range([m.l, w - m.r]);
+    var bins = d3.bin().domain(x.domain()).thresholds(x.ticks(24))(vals);
+    var y = d3.scaleLinear().domain([0, d3.max(bins, function(b){ return b.length; })]).nice().range([H - m.b, m.t]);
+    var svg = d3.select(el).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img').attr('aria-label', 'Histogram of ' + M[i] + ' across ' + vals.length + ' ZIP codes');
+    svg.append('g').selectAll('text').data(y.ticks(3)).join('text').attr('x', m.l - 6).attr('y', function(v){ return y(v) + 4; }).attr('text-anchor', 'end').text(d3.format('d'));
+    svg.append('g').selectAll('rect').data(bins).join('rect').attr('x', function(b){ return x(b.x0) + 0.5; }).attr('width', function(b){ return Math.max(0, x(b.x1) - x(b.x0) - 1); })
+      .attr('y', function(b){ return y(b.length); }).attr('height', function(b){ return y(0) - y(b.length); }).style('fill', 'var(--bar)');
+    svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(w / 110))).tickFormat(function(v){ return fmtMetric(i, v); }).tickSizeOuter(0))
+      .call(function(g){ g.select('.domain').attr('class', 'axisline'); g.selectAll('.tick line').attr('class', 'axisline'); });
+  }
+  [xs, ys, hl].forEach(function(el){ el.addEventListener('change', function(){ drawScatter(scEl.getBoundingClientRect().width); }); });
+  Dash.onWidth(scEl, drawScatter);
+})();
+</script>
+</body>
+</html>
