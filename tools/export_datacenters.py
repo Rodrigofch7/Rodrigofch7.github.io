@@ -90,8 +90,6 @@ for _, r in fac.iterrows():
         "year": y, "before": before and round(before), "after": after and round(after),
         "change": None if ch is None else round(ch, 4),
         "metro": None if metro_change(y) is None else round(metro_change(y), 4),
-        "hcBefore": None if pd.isna(r["HC_Score_Before"]) else round(float(r["HC_Score_Before"]), 3),
-        "hcAfter": None if pd.isna(r["HC_Score_After"]) else round(float(r["HC_Score_After"]), 3),
     })
 
 counts = fac.groupby(fac["Zipcode"].astype(int)).size()
@@ -99,33 +97,23 @@ outside = [z for z in counts.index if not in_metro.get(z, False)]
 print("Facility ZIPs outside the Chicago metro:", outside)
 
 # ── ZIP polygons and metrics ─────────────────────────────────────────────────
+# Six of the app's 18 ZIP measures, one from each cluster of near-duplicates. Correlations across the 376 metro ZIPs:
+# home values 2010, 2019 and 2024 r >= 0.95, and household income follows them (0.86 with 2024); the 2019-2023 and
+# 2020-2024 housing cost scores 0.94; neighboring electricity thresholds 0.74 and 0.86, water thresholds 0.61 and 0.72;
+# poverty with unemployment 0.74 and income -0.74; broadband with income 0.71. No two kept measures exceed |0.56|.
+# The middle electricity and water thresholds are kept: the lowest ones are near-universal (median 92% and 83%).
 METRICS = {
-    "Home values": ["Median Home Value (2010)", "Median Home Value (2019)", "Median Home Value (2024)"],
-    "Housing costs": ["Household Cost Score (2007\u20132011)", "Household Cost Score (2019\u20132023)",
-                      "Household Cost Score (2020\u20132024)"],
-    "Electricity": ["Electricity: % Paying Above $50/month", "Electricity: % Paying Above $150/month",
-                    "Electricity: % Paying $250+/month"],
-    "Water and sewer": ["Water & Sewer: % Paying Above $125/year", "Water & Sewer: % Paying Above $500/year",
-                        "Water & Sewer: % Paying $1,000+/year"],
-    "Residents": ["Median Household Income", "Population Density (per sq km)", "Poverty Rate (%)",
-                  "Unemployment Rate (%)", "Renter-Occupied Share (%)", "Broadband Adoption Rate (%)"],
+    "Housing": ["Median Home Value (2024)", "Household Cost Score (2020\u20132024)"],
+    "Utility bills": ["Electricity: % Paying Above $150/month", "Water & Sewer: % Paying Above $500/year"],
+    "Residents": ["Population Density (per sq km)", "Poverty Rate (%)"],
 }
-# Plain names for the page; the source column stays the key in the export comments above.
 LABEL = {
-    "Median Home Value (2010)": "Median home value, 2010", "Median Home Value (2019)": "Median home value, 2019",
     "Median Home Value (2024)": "Median home value, 2024",
-    "Household Cost Score (2007\u20132011)": "Housing cost score, 2007 to 2011",
-    "Household Cost Score (2019\u20132023)": "Housing cost score, 2019 to 2023",
     "Household Cost Score (2020\u20132024)": "Housing cost score, 2020 to 2024",
-    "Electricity: % Paying Above $50/month": "Households paying over $50 a month for electricity (%)",
     "Electricity: % Paying Above $150/month": "Households paying over $150 a month for electricity (%)",
-    "Electricity: % Paying $250+/month": "Households paying $250 or more a month for electricity (%)",
-    "Water & Sewer: % Paying Above $125/year": "Households paying over $125 a year for water and sewer (%)",
     "Water & Sewer: % Paying Above $500/year": "Households paying over $500 a year for water and sewer (%)",
-    "Water & Sewer: % Paying $1,000+/year": "Households paying $1,000 or more a year for water and sewer (%)",
-    "Median Household Income": "Median household income", "Population Density (per sq km)": "Residents per sq km",
-    "Poverty Rate (%)": "Poverty rate (%)", "Unemployment Rate (%)": "Unemployment rate (%)",
-    "Renter-Occupied Share (%)": "Renter-occupied homes (%)", "Broadband Adoption Rate (%)": "Broadband adoption (%)",
+    "Population Density (per sq km)": "Residents per sq km",
+    "Poverty Rate (%)": "Poverty rate (%)",
 }
 cols = [c for g in METRICS.values() for c in g]
 missing = [c for c in cols if c not in zips.columns]
@@ -136,8 +124,6 @@ zips["fac"] = zips["zip"].astype(int).map(counts).fillna(0).astype(int)
 assert zips["fac"].sum() == 45 - int((~fac["Zipcode"].astype(int).isin(zips["zip"].astype(int))).sum())
 for c in cols + ["Total Population"]:
     zips[c] = pd.to_numeric(zips[c], errors="coerce")
-# A median household income of 0 is a suppressed ACS estimate (all 23 cases are ZIPs with tiny populations).
-zips.loc[zips["Median Household Income"] <= 0, "Median Household Income"] = np.nan
 zips["metro"] = zips["Zip Code"].astype(int).map(in_metro).fillna(False).astype(bool)
 
 geo = zips[["zip", "City", "County", "State", "metro", "fac", "Total Population", "INTPTLAT20", "INTPTLON20"] + cols + ["geometry"]].copy()
@@ -191,7 +177,7 @@ data = {
     "metroZips": int(zips["metro"].sum()),
     "metricGroups": [{"group": g, "idx": [cols.index(c) for c in cs]} for g, cs in METRICS.items()],
     "metrics": [LABEL[c] for c in cols],
-    "money": [i for i, c in enumerate(cols) if "Home Value" in c or "Income" in c],
+    "money": [i for i, c in enumerate(cols) if "Home Value" in c],
     "zips": {"type": "FeatureCollection", "features": features},
     "outlines": {"Cook County": outline("cook_county.gpkg", 0.002), "Chicago": outline("chicagoproper.gpkg", 0.001)},
 }
