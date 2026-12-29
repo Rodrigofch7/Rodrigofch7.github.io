@@ -10,11 +10,11 @@
 <meta name="description" content="Do similar New York properties carry similar assessments? Each of 1.1 million properties compared with a peer group of comparable properties, FY2026.">
 <link rel="canonical" href="https://rodrigofch7.github.io/nyc-property-tax/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0F161B" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
 <script>
   (function(){ try{ var t = localStorage.getItem('theme');
     if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
@@ -22,23 +22,143 @@
 </script>
 <link rel="stylesheet" href="../assets/dashboards.css">
 <style>
+  /* Identity from the original Streamlit app: Source Sans, the deep-blue banner, gray metric cards, red and blue
+     labels (gray for fairly valued, so the labels stay distinct for color-blind readers). Palettes validated with the
+     dataviz checker in both themes. */
+  :root{
+    --sans:'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --serif:var(--sans);
+    --mono:'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, monospace;
+    color-scheme:dark;
+    --bg:#0e1117; --surface:#1a1c24; --card:#151922; --ink:#fafafa; --ink-2:#c9ccd4; --ink-3:#9aa0ac; --rule:#2c2f3a;
+    --accent:#7cacf0; --accent-tint:rgba(124,172,240,0.12); --btn-bg:#1a5fb4; --btn-bg-hover:#174f96; --info:rgba(124,172,240,0.09);
+    --nav-bg:rgba(14,17,23,0.9);
+    --link:#9cc2f7; --link-line:rgba(156,194,247,0.5); --link-thick:1px; --link-hover:#ffffff;
+    --lab-u:#6a9be0; --lab-f:#566170; --lab-o:#e46457;
+    --mark:#e46457; --other:#566170; --bar:#7cacf0;
+    --grid:#232631; --axis:#3a3e4b; --na:#1f222b;
+    --tip-bg:#fafafa; --tip-ink:#0e1117;
+    --in-u:#0e1117; --in-f:#fafafa; --in-o:#0e1117;
+  }
+  @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#ffffff; --surface:#f8f9fb; --card:#f8f9fb; --ink:#262730; --ink-2:#464954; --ink-3:#6b6f7b; --rule:#e6e9ef;
+    --accent:#1a5fb4; --accent-tint:rgba(26,95,180,0.08); --btn-bg:#1a5fb4; --btn-bg-hover:#0b3d91; --info:#eef4fc;
+    --nav-bg:rgba(255,255,255,0.92);
+    --link:#1a5fb4; --link-line:rgba(26,95,180,0.45); --link-thick:1px; --link-hover:#0b3d91;
+    --lab-u:#4575b4; --lab-f:#a7b0b7; --lab-o:#d73027;
+    --mark:#d73027; --other:#a7b0b7; --bar:#1a5fb4;
+    --grid:#eef0f4; --axis:#c9ced8; --na:#f0f2f6;
+    --tip-bg:#262730; --tip-ink:#ffffff;
+    --in-u:#ffffff; --in-f:#262730; --in-o:#ffffff;
+  } }
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --bg:#ffffff; --surface:#f8f9fb; --card:#f8f9fb; --ink:#262730; --ink-2:#464954; --ink-3:#6b6f7b; --rule:#e6e9ef;
+    --accent:#1a5fb4; --accent-tint:rgba(26,95,180,0.08); --btn-bg:#1a5fb4; --btn-bg-hover:#0b3d91; --info:#eef4fc;
+    --nav-bg:rgba(255,255,255,0.92);
+    --link:#1a5fb4; --link-line:rgba(26,95,180,0.45); --link-thick:1px; --link-hover:#0b3d91;
+    --lab-u:#4575b4; --lab-f:#a7b0b7; --lab-o:#d73027;
+    --mark:#d73027; --other:#a7b0b7; --bar:#1a5fb4;
+    --grid:#eef0f4; --axis:#c9ced8; --na:#f0f2f6;
+    --tip-bg:#262730; --tip-ink:#ffffff;
+    --in-u:#ffffff; --in-f:#262730; --in-o:#ffffff;
+  }
+  body{font-size:17px;}
+  .prose p{font-size:1.07rem; line-height:1.66;}
+  .dsec h2{font-size:1.6rem; font-weight:700;}
+  .dsec h3{font-size:1.12rem;}
+  .chart text{font-size:12.5px;}
+
+  /* Banner and metric cards */
+  .dash-head{padding-block:28px 40px;}
+  .crumb{margin-bottom:14px;}
+  .banner{display:flex; gap:26px; align-items:flex-start; background:linear-gradient(100deg, #0b3d91 0%, #1a5fb4 100%); color:#fff;
+    border-radius:14px; padding:34px 38px; box-shadow:0 18px 40px -28px rgba(11,61,145,0.9);}
+  .banner h1{color:#fff; margin:0 0 12px; font-size:clamp(1.7rem, 3.3vw, 2.55rem); font-weight:700; text-wrap:balance;}
+  .banner .lede{font-family:var(--sans); color:#dbe9ff; margin:0; font-size:1.14rem; line-height:1.6; max-width:66ch;}
+  .nyc-mark{flex:0 0 auto; display:grid; place-items:center; width:74px; height:74px; border:3px solid #fff; border-radius:3px;
+    font:800 23px/1 var(--sans); letter-spacing:0.01em; color:#fff;}
+  .kpis{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin:18px 0 0; padding:0;}
+  .kpi{display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:6px; background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:14px 18px 16px; margin:0;}
+  .kpi dt{display:flex; align-items:flex-start; gap:8px; font-size:14.5px; font-weight:600; line-height:1.35; color:var(--ink-3); margin:0;}
+  .kpi dt .ldot{margin-top:5px;}
+  .kpi dd{margin:0; font-size:1.75rem; font-weight:600; line-height:1.1; color:var(--ink); font-variant-numeric:tabular-nums; align-self:end;}
+  .kpi dd.sub{font-size:13.5px; line-height:1.35; color:var(--ink-3); align-self:start;}
+  .ldot{display:inline-block; width:10px; height:10px; border-radius:50%; flex:0 0 auto;}
+  .ldot.u{background:var(--lab-u);} .ldot.f{background:var(--lab-f);} .ldot.o{background:var(--lab-o);}
+  .dash-head .byline{margin-top:18px;}
+
+  /* Section links styled as the original tabs; the current section is underlined. */
+  .nav-links a[aria-current="true"]{color:var(--ink); border-bottom-color:var(--accent);}
+  .caveat{border-left:0; background:var(--info); border-radius:8px; padding:14px 18px; max-width:76ch;}
+  .caveat p{color:var(--ink-2); font-size:1.02rem;}
+
   .finding-bar{margin-top:8px;}
   .lookup-form{display:flex; flex-wrap:wrap; gap:12px; align-items:end;}
   .lookup-form .field{flex:1 1 320px;}
   .lookup-form input{width:100%;}
   .matches{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none;}
-  .matches button{font-weight:500;}
+  .matches button{font-weight:600;}
   .result{margin-top:32px; padding-top:28px; border-top:1px solid var(--rule);}
   .result[hidden]{display:none;}
-  .result h3{margin:0 0 4px; font-size:1.25rem;}
-  .verdict{font-family:var(--serif); font-size:1.12rem; line-height:1.6; color:var(--ink-2); margin:14px 0 0; max-width:66ch;}
-  .verdict strong{font-family:var(--sans); color:var(--ink);}
-  .tag{display:inline-flex; align-items:center; gap:7px; font:700 14px/1 var(--sans); padding:6px 10px; border-radius:4px; border:1px solid var(--rule); color:var(--ink);}
+  .result h3{margin:0 0 4px; font-size:1.3rem;}
+  .result .facts{border:0; padding:0; gap:12px;}
+  .result .facts > div{background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:10px 14px;}
+  .verdict{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:18px 0 0; padding:14px 18px; border-radius:8px;
+    border-left:6px solid var(--vc); background:color-mix(in srgb, var(--vc) 13%, transparent); font-size:1.08rem; line-height:1.55; color:var(--ink-2);}
+  .verdict.u{--vc:var(--lab-u);} .verdict.f{--vc:var(--lab-f);} .verdict.o{--vc:var(--lab-o);}
+  .tag{display:inline-flex; align-items:center; gap:8px; font:700 15px/1 var(--sans); color:var(--ink);}
+  .tiles-h{margin:24px 0 0; font-size:15px; font-weight:600; color:var(--ink-2);}
+  .fy-tiles{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:8px; list-style:none; padding:0; margin:10px 0 0;}
+  .fy-tiles li{border:2px solid var(--tc); background:color-mix(in srgb, var(--tc) 13%, transparent); border-radius:8px; padding:8px 6px 9px; text-align:center; font-size:14px; line-height:1.25; color:var(--ink-2); font-weight:600;}
+  .fy-tiles b{display:block; color:var(--ink); font-size:14.5px; margin-bottom:3px;}
+  .fy-tiles .u{--tc:var(--lab-u);} .fy-tiles .f{--tc:var(--lab-f);} .fy-tiles .o{--tc:var(--lab-o);} .fy-tiles .n{--tc:var(--rule);}
   .cm td.r{min-width:110px;}
   .status{min-height:1.5em; font-size:14.5px; color:var(--ink-2); margin:10px 0 0;}
-  .feat-list{columns:2; column-gap:40px; padding-left:18px; margin:12px 0 0; font-size:15px; color:var(--ink-2);}
+  .feat-list{columns:2; column-gap:40px; padding-left:18px; margin:12px 0 0; font-size:15.5px; color:var(--ink-2);}
   .feat-list li{margin-bottom:6px; break-inside:avoid;}
-  @media (max-width: 640px){ .feat-list{columns:1;} }
+
+  /* Feature dictionary: list and detail side by side; on narrow screens the detail opens under the chosen row. */
+  .dict{display:grid; grid-template-columns:minmax(0, 1.12fr) minmax(0, 1fr); gap:28px; align-items:start; margin-top:16px;}
+  .dict-list{list-style:none; margin:0; padding:0; counter-reset:f;}
+  .feat{all:unset; box-sizing:border-box; display:grid; grid-template-columns:24px minmax(0,1fr) minmax(48px, 24%) 56px; align-items:center; gap:10px;
+    width:100%; padding:9px 10px; border-radius:8px; cursor:pointer; min-height:48px;}
+  .feat:hover{background:var(--surface);}
+  .feat:focus-visible{outline:2px solid var(--accent); outline-offset:0;}
+  .feat[aria-current="true"]{background:var(--accent-tint); box-shadow:inset 3px 0 0 var(--accent);}
+  .feat .rank{font:600 13px/1 var(--mono); color:var(--ink-3); text-align:right;}
+  .feat .fname{min-width:0; font-weight:600; font-size:15.5px; line-height:1.25; color:var(--ink);}
+  .feat code, .dict-card code{display:block; margin-top:2px; font:500 11.5px/1.3 var(--mono); color:var(--ink-3); overflow-wrap:anywhere;}
+  .feat .fbar{height:10px; border-radius:2px; background:var(--grid); overflow:hidden;}
+  .feat .fbar i{display:block; height:100%; background:var(--bar); border-radius:2px;}
+  .feat .fval{font-size:13.5px; color:var(--ink-3); text-align:right; font-variant-numeric:tabular-nums;}
+  .dict-card{position:sticky; top:84px; background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:20px 22px 18px;}
+  .dict-slot{padding:4px 0 10px;}
+  .dict-slot .dict-card{position:static;}
+  .dict-card .chip{display:inline-block; font-size:12.5px; font-weight:700; color:var(--accent); background:var(--accent-tint); border-radius:999px; padding:3px 10px; margin:0 0 10px;}
+  .dict-card h4{margin:0; font-size:1.25rem; line-height:1.25;}
+  .dict-card .how{margin:12px 0 0; font-size:15.5px; line-height:1.6; color:var(--ink-2);}
+  .dict-card .dnote{margin:10px 0 0; font-size:14px; line-height:1.5; color:var(--ink-2); background:var(--info); border-radius:6px; padding:8px 12px;}
+  .dstats{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin:16px 0 4px; padding:12px 0; border-block:1px solid var(--rule);}
+  .dstats div{margin:0;} .dstats dt{font-size:13px; color:var(--ink-3);} .dstats dd{margin:2px 0 0; font-weight:700; font-size:15px; font-variant-numeric:tabular-nums;}
+  .dict-card .legend{margin:8px 0 6px; font-size:13.5px;}
+  .dict-card figcaption{margin-top:6px; font-size:13px;}
+
+  @media (max-width: 959px){ .dict{grid-template-columns:minmax(0,1fr);} .dict-side{display:none;} }
+  @media (max-width: 900px){ .kpis{grid-template-columns:repeat(2, minmax(0,1fr));} .fy-tiles{grid-template-columns:repeat(4, minmax(0,1fr));} }
+  @media (max-width: 640px){
+    .banner{flex-direction:column; gap:16px; padding:24px 22px; border-radius:12px;}
+    .nyc-mark{width:54px; height:54px; font-size:17px; border-width:2.5px;}
+    .kpi{padding:12px 14px;} .kpi dd{font-size:1.4rem;}
+    .feat-list{columns:1;}
+    .fy-tiles{grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px;}
+    .fy-tiles li{display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:7px 10px; text-align:left;}
+    .fy-tiles b{display:inline; margin:0;}
+    .feat{grid-template-columns:22px minmax(0,1fr) 54px; grid-template-areas:"r n v" ". b b"; row-gap:6px;}
+    .feat .rank{grid-area:r;} .feat .fname{grid-area:n;} .feat .fval{grid-area:v;} .feat .fbar{grid-area:b;}
+    .dstats{grid-template-columns:repeat(2, minmax(0,1fr));} .dstats div:nth-child(3){grid-column:1 / -1;}
+    .dict-card{padding:16px;}
+  }
 </style>
 </head>
 <body>
@@ -63,8 +183,14 @@
 <header class="dash-head">
   <div class="page">
     <p class="crumb"><a href="../#projects">Projects</a></p>
-    <h1>NYC Property Tax: A Horizontal-Equity Audit</h1>
-    <p class="lede">Horizontal equity requires that similar properties carry similar tax burdens. This dashboard tests whether New York’s assessment roll meets that standard by measuring each of 1.1 million properties against a peer group of comparable properties rather than a citywide benchmark.</p>
+    <div class="banner">
+      <div class="nyc-mark" aria-hidden="true">NYC</div>
+      <div>
+        <h1>NYC Property Tax: A&nbsp;Horizontal-Equity Audit</h1>
+        <p class="lede">Horizontal equity requires that similar properties carry similar tax burdens. This dashboard tests whether New York’s assessment roll meets that standard by measuring each of 1.1 million properties against a peer group of comparable properties rather than a citywide benchmark.</p>
+      </div>
+    </div>
+    <dl class="kpis" id="kpis"></dl>
     <p class="byline">A three-person course project for Machine Learning for Public Policy at the University of Chicago, spring 2026, by <strong>Ahmed Raza Khan Lodhi</strong>, <strong>Muhammad Faizan Imran</strong> and <strong>Rodrigo França Chaves</strong>. Data: NYC Department of Finance assessment rolls, FY2020 to FY2026. <a href="https://github.com/Rodrigofch7/nyc_property_taxes_local">Code on GitHub</a>.</p>
   </div>
 </header>
@@ -161,7 +287,9 @@
         <h3 id="r-title"></h3>
         <p class="byline" id="r-sub"></p>
         <dl class="facts" id="r-facts"></dl>
-        <p class="verdict" id="r-verdict"></p>
+        <div class="verdict" id="r-verdict"></div>
+        <h4 class="tiles-h" id="tiles-h">Label in each fiscal year</h4>
+        <ul class="fy-tiles" id="fy-tiles" aria-labelledby="tiles-h"></ul>
         <div class="grid-2">
           <figure>
             <h3>Against its peer group, FY2026</h3>
@@ -208,10 +336,11 @@
         </figure>
       </div>
       <h3>Features used most often</h3>
-      <figure style="margin-top:8px">
-        <div class="chart" id="feat-chart"></div>
-        <figcaption>The 15 features LightGBM split on most often, out of <span data-fill="nFeatures">138</span>.</figcaption>
-      </figure>
+      <p class="note">The 15 features LightGBM split on most often, out of <span data-fill="nFeatures">138</span>, with the number of splits. Select a feature to see how it is built and how it is distributed across labeled properties.</p>
+      <div class="dict">
+        <ol class="dict-list" id="dict-list" aria-label="Features, most used first"></ol>
+        <div class="dict-side" id="dict-side"><div class="dict-card" id="dict-card" aria-live="polite"></div></div>
+      </div>
     </div>
   </section>
 </main>
@@ -238,6 +367,30 @@
   // Fill the figures written into the text from the data, so the prose and the charts cannot disagree.
   var fills = { pctOutside: Math.round(outside * 100) + '%', labeled: Dash.int(labeled), unknown: Dash.int(t.unknown), nFeatures: D.nFeatures };
   document.querySelectorAll('[data-fill]').forEach(function(el){ el.textContent = fills[el.getAttribute('data-fill')]; });
+
+  // ── Metric cards, as in the first version of the dashboard ─────────────────
+  document.getElementById('kpis').innerHTML = [
+    ['', 'Properties labeled', Dash.int(labeled), 'of ' + Dash.int(t.total) + ' on the FY2026 roll'],
+    ['', 'More than 15% from the peer median', Dash.pct(outside, 0), Dash.int(t.overvalued + t.undervalued) + ' properties'],
+    ['o', 'Overvalued', Dash.int(t.overvalued), Dash.pct(t.overvalued / labeled) + ' of labeled properties'],
+    ['u', 'Undervalued', Dash.int(t.undervalued), Dash.pct(t.undervalued / labeled) + ' of labeled properties']
+  ].map(function(k){
+    return '<div class="kpi"><dt>' + (k[0] ? '<span class="ldot ' + k[0] + '" aria-hidden="true"></span>' : '') + k[1] + '</dt><dd>' + k[2] + '</dd><dd class="sub">' + k[3] + '</dd></div>';
+  }).join('');
+
+  // ── The nav marks the section in view ───────────────────────────────────────
+  var navLinks = {};
+  document.querySelectorAll('.nav-links a').forEach(function(a){ navLinks[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window){
+    var inView = {};
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ inView[e.target.id] = e.isIntersecting; });
+      var on = null;
+      Object.keys(navLinks).forEach(function(id){ if (!on && inView[id]) on = id; });
+      Object.keys(navLinks).forEach(function(id){ if (id === on) navLinks[id].setAttribute('aria-current', 'true'); else navLinks[id].removeAttribute('aria-current'); });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    Object.keys(navLinks).forEach(function(id){ var el = document.getElementById(id); if (el) spy.observe(el); });
+  }
 
   // ── The finding: one bar of all labeled properties ──────────────────────────
   var findingEl = document.getElementById('finding-chart');
@@ -428,8 +581,13 @@
                  ['Units', p.units == null ? 'n/a' : p.units], ['Floors', p.floors == null ? 'n/a' : p.floors], ['FY2026 assessed value', Dash.money(p.av[6])], ['Per sq ft', '$' + vps.toFixed(2)]];
     document.getElementById('r-facts').innerHTML = facts.map(function(f){ return '<div><dt>' + f[0] + '</dt><dd>' + Dash.esc(f[1]) + '</dd></div>'; }).join('');
     var dir = diff >= 0 ? 'above' : 'below';
-    document.getElementById('r-verdict').innerHTML = '<span class="tag"><span class="sw ' + lab + '"></span>' + LAB[lab] + '</span> Assessed at $' + vps.toFixed(2) +
-      ' per square foot, ' + Math.abs(diff * 100).toFixed(0) + '% ' + dir + ' the median of its ' + Dash.int(p.peer.n) + ' peers ($' + med.toFixed(2) + ').';
+    var vEl = document.getElementById('r-verdict');
+    vEl.className = 'verdict ' + lab;
+    vEl.innerHTML = '<span class="tag"><span class="ldot ' + lab + '" aria-hidden="true"></span>' + LAB[lab] + '</span><span>Assessed at $' + vps.toFixed(2) +
+      ' per square foot, ' + Math.abs(diff * 100).toFixed(0) + '% ' + dir + ' the median of its ' + Dash.int(p.peer.n) + ' peers ($' + med.toFixed(2) + ').</span>';
+    document.getElementById('fy-tiles').innerHTML = p.lab.split('').map(function(l, i){
+      return '<li class="' + (l === '-' ? 'n' : l) + '"><b>FY' + (2020 + i) + '</b>' + LAB[l] + '</li>';
+    }).join('');
     document.getElementById('peer-cap').textContent = 'Peers: ' + peerText(p) + ' (' + Dash.int(p.peer.n) + ' properties). Shaded: within 15% of the peer median. Line: the middle half of peers.';
     status.textContent = 'Showing BBL ' + p.bbl + '.';
     drawPeer(p); drawPropHist(p);
@@ -490,13 +648,139 @@
   })), rows: cm.map(function(row, i){ return { a: names[i], c0: row[0], c1: row[1], c2: row[2], tot: row[0] + row[1] + row[2] }; }) });
   document.querySelector('#cm-table table').classList.add('cm');
 
-  var featEl = document.getElementById('feat-chart');
-  Dash.onWidth(featEl, function(w){
-    var rows = D.features.map(function(r){ return { name: r.name, n: r.imp }; });
-    hbars(featEl, w, rows, { labelW: Math.min(300, w * 0.5), valueW: 70, rowH: 26, barY: 5,
-      value: function(r){ return Dash.int(r.n); },
-      aria: 'Top features by number of splits: ' + rows.map(function(r){ return r.name + ' ' + Dash.int(r.n); }).join('; ') });
+  // ── Feature dictionary ──────────────────────────────────────────────────────
+  // Each feature: what it is, how it is built, and how it is distributed across the labeled properties.
+  var MINUS = '\u2212';
+  function sign(v, txt){ return (v < 0 ? MINUS : v > 0 ? '+' : '') + txt; }
+  var NATURAL = {
+    LOG_ASSESS_PER_SQFT: { long: function(v){ return '$' + (v < 10 ? v.toFixed(2) : Dash.int(v)) + ' per sq ft'; }, short: function(v){ return '$' + d3.format('~s')(v); } },
+    LOG_LAND_AREA: { long: function(v){ return Dash.int(v) + ' sq ft'; }, short: function(v){ return d3.format('~s')(v); } }
+  };
+  // Long form for text, short form for axis ticks.
+  function fmt(f, v, short){
+    var neg = f.edges && f.edges[0] < 0;
+    switch (f.kind){
+      case 'sqft': return short ? d3.format('~s')(v) : Dash.int(v) + ' sq ft';
+      case 'num': return short ? d3.format('~s')(v) : Dash.int(v);
+      case 'ratio': return short ? d3.format('~g')(+v.toFixed(2)) : v.toFixed(2);
+      case 'pts': var a = Math.abs(v * 100); return (neg ? sign(v, '') : '') + (short ? d3.format('~g')(+a.toFixed(0)) : a.toFixed(1) + ' pts');
+      case 'pct': var b = Math.abs(v * 100); return sign(v, '') + (short ? d3.format('~g')(+b.toFixed(0)) : b.toFixed(1)) + '%';
+      case 'money': return short ? '$' + d3.format('~s')(v) : Dash.money(v);
+      case 'years': return short ? d3.format('~g')(Math.round(v)) : Math.round(v) + ' years';
+      case 'log': var n = NATURAL[f.code], x = Math.expm1(v); return short ? n.short(x) : n.long(x);
+    }
+    return String(v);
+  }
+  // "840 to 1,485 sq ft": the unit is written once when both ends share it.
+  function range(f, a, b){
+    var A = fmt(f, a), B = fmt(f, b), sp = A.indexOf(' ');
+    if (sp > 0 && B.slice(-(A.length - sp)) === A.slice(sp)) A = A.slice(0, sp);
+    return A + ' to ' + B;
+  }
+  var UNIT = { pts: 'Percentage points.', log: 'Log scale, labeled in the original units.', sqft: 'Square feet.', years: 'Years.' };
+
+  var listEl = document.getElementById('dict-list'), card = document.getElementById('dict-card'), side = document.getElementById('dict-side');
+  var maxImp = d3.max(D.features, function(f){ return f.imp; });
+  card.innerHTML = '<div aria-live="polite" aria-atomic="true"><p class="chip" id="d-group"></p><h4 id="d-name"></h4><code id="d-code"></code><p class="how" id="d-how"></p></div>' +
+    '<p class="dnote" id="d-note" hidden></p><dl class="dstats" id="d-stats"></dl><div id="d-dist"><ul class="legend" id="d-legend" aria-label="Median by label"></ul>' +
+    '<figure style="margin:0"><div class="chart" id="d-hist"></div><figcaption id="d-cap"></figcaption></figure></div>';
+  var rows = D.features.map(function(f, i){
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'feat'; b.setAttribute('aria-controls', 'dict-card');
+    b.innerHTML = '<span class="rank">' + (i + 1) + '</span><span class="fname">' + Dash.esc(f.name) + '<code>' + f.code + '</code></span>' +
+      '<span class="fbar" aria-hidden="true"><i style="width:' + (f.imp / maxImp * 100).toFixed(1) + '%"></i></span><span class="fval">' + Dash.int(f.imp) + '<span class="sr-only"> splits</span></span>';
+    li.appendChild(b); listEl.appendChild(li);
+    return { li: li, b: b, f: f };
   });
+
+  var wide = window.matchMedia('(min-width: 960px)'), fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var slot = document.createElement('li'); slot.className = 'dict-slot';
+  var curF = null, hoverT = null;
+  function place(){
+    if (wide.matches){ if (card.parentNode !== side) side.appendChild(card); if (slot.parentNode) slot.remove(); }
+    else { var r = rows[curF]; r.li.after(slot); if (card.parentNode !== slot) slot.appendChild(card); }
+  }
+  function pick(i){
+    if (i === curF) return;
+    curF = i;
+    rows.forEach(function(r, j){ if (j === i) r.b.setAttribute('aria-current', 'true'); else r.b.removeAttribute('aria-current'); });
+    var f = rows[i].f;
+    document.getElementById('d-group').textContent = f.group;
+    document.getElementById('d-name').textContent = f.name;
+    document.getElementById('d-code').textContent = f.code;
+    document.getElementById('d-how').textContent = f.how;
+    var note = document.getElementById('d-note'); note.hidden = !f.note; note.textContent = f.note || '';
+    var stats = f.kind === 'cat'
+      ? [['ZIP codes', Dash.int(f.n)], ['Splits', Dash.int(f.imp)]]
+      : [['Median', fmt(f, f.q[1])], ['Splits', Dash.int(f.imp)], ['Middle half', range(f, f.q[0], f.q[2])]];
+    document.getElementById('d-stats').innerHTML = stats.map(function(s){ return '<div><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>'; }).join('');
+    var dist = document.getElementById('d-dist');
+    dist.hidden = f.kind === 'cat';
+    if (f.kind !== 'cat'){
+      document.getElementById('d-legend').innerHTML = ORDER.map(function(k){ return '<li><span class="sw ' + k + '"></span>' + LAB[k] + ', median ' + fmt(f, f['m' + k]) + '</li>'; }).join('');
+      document.getElementById('d-cap').textContent = 'Labeled properties by value, stacked by label. Dashed line: the median. The range runs from the 1st to the 99th percentile; the ' +
+        Dash.pct(f.out) + ' beyond it are counted in the end bars.' + (f.logx ? ' Log scale.' : '') + (UNIT[f.kind] ? ' ' + UNIT[f.kind] : '');
+      drawDict(document.getElementById('d-hist').getBoundingClientRect().width);
+    }
+    place();
+  }
+  function drawDict(w){
+    var f = rows[curF] && rows[curF].f; if (!f || f.kind === 'cat' || !w) return;
+    var el = document.getElementById('d-hist'), n = f.u.length, H = 210, m = { t: 22, r: 10, b: 30, l: 44 };
+    var bins = d3.range(n).map(function(i){ return { i: i, x0: f.edges[i], x1: f.edges[i + 1], u: f.u[i], f: f.f[i], o: f.o[i] }; });
+    var x = (f.logx ? d3.scaleLog() : d3.scaleLinear()).domain([f.edges[0], f.edges[n]]).range([m.l, w - m.r]);
+    var y = d3.scaleLinear().domain([0, d3.max(bins, function(b){ return b.u + b.f + b.o; })]).nice().range([H - m.b, m.t]);
+    var svg = d3.select(el).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
+      .attr('aria-label', 'Distribution of ' + f.name + ' across labeled properties: median ' + fmt(f, f.q[1]) + ', middle half ' + fmt(f, f.q[0]) + ' to ' + fmt(f, f.q[2]));
+    svg.append('g').selectAll('line').data(y.ticks(3)).join('line').attr('class', 'gridline').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').selectAll('text').data(y.ticks(3)).join('text').attr('x', m.l - 8).attr('y', function(v){ return y(v) + 4; }).attr('text-anchor', 'end').text(d3.format('~s'));
+    var ticks;
+    if (f.kind === 'log' || f.logx){
+      // Round values in the original units: 1, 2 and 5 times powers of ten when they fit, else powers of ten,
+      // dropping any tick closer than 50 px to the previous one.
+      var pos = f.kind === 'log' ? Math.log1p : Number;
+      var cand = function(ks){ var c = f.kind === 'log' ? [0] : [];
+        d3.range(-3, 9).forEach(function(e){ ks.forEach(function(k){ c.push(k * Math.pow(10, e)); }); });
+        return c.map(pos).filter(function(v){ return v >= f.edges[0] && v <= f.edges[n]; }); };
+      var fits = function(t){ return t.every(function(v, i){ return !i || x(v) - x(t[i - 1]) >= 46; }); };
+      ticks = cand([1, 2, 5]);
+      if (!fits(ticks)){
+        var last = -Infinity; ticks = [];
+        cand([1]).forEach(function(v){ if (x(v) - last >= 50){ ticks.push(v); last = x(v); } });
+      }
+    } else ticks = x.ticks(Math.max(3, Math.floor(w / 70)));
+    svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).tickValues(ticks).tickFormat(function(v){ return fmt(f, v, true); }).tickSizeOuter(0))
+      .call(function(g){ g.select('.domain').attr('class', 'axisline'); g.selectAll('.tick line').attr('class', 'axisline'); });
+    var col = svg.append('g').selectAll('g').data(bins).join('g');
+    col.each(function(b){
+      var acc = 0, gg = d3.select(this), bw = Math.max(1, x(b.x1) - x(b.x0) - 1);
+      ORDER.forEach(function(k){
+        if (!b[k]) return;
+        gg.append('rect').attr('class', k).attr('x', x(b.x0) + 0.5).attr('width', bw).attr('y', y(acc + b[k])).attr('height', Math.max(0, y(acc) - y(acc + b[k]) - (acc ? 1 : 0)));
+        acc += b[k];
+      });
+    });
+    var mx = x(f.q[1]);
+    svg.append('line').attr('x1', mx).attr('x2', mx).attr('y1', m.t - 4).attr('y2', H - m.b).style('stroke', 'var(--ink)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3').attr('pointer-events', 'none');
+    svg.append('text').attr('class', 'lbl').attr('x', mx + (mx > w * 0.7 ? -6 : 6)).attr('y', m.t - 8).attr('text-anchor', mx > w * 0.7 ? 'end' : 'start').text('Median ' + fmt(f, f.q[1]));
+    col.append('rect').attr('x', function(b){ return x(b.x0); }).attr('width', function(b){ return Math.max(1, x(b.x1) - x(b.x0)); }).attr('y', m.t).attr('height', H - m.b - m.t).attr('fill', 'transparent')
+      .call(Dash.bindTip, function(b){
+        var lo = b.i === 0 ? 'Up to ' : '', hi = b.i === n - 1 ? ' and above' : '';
+        var r = lo ? 'Up to ' + fmt(f, b.x1) : hi ? fmt(f, b.x0) + hi : range(f, b.x0, b.x1);
+        return '<b>' + Dash.esc(r) + '</b><br>' + ORDER.map(function(k){ return LAB[k] + ': ' + Dash.int(b[k]); }).join('<br>');
+      });
+  }
+  Dash.onWidth(document.getElementById('d-hist'), drawDict);
+
+  rows.forEach(function(r, i){
+    r.b.addEventListener('click', function(){ pick(i); });
+    r.b.addEventListener('focus', function(){ if (wide.matches) pick(i); });
+    r.b.addEventListener('pointerenter', function(){ if (wide.matches && fine.matches){ clearTimeout(hoverT); hoverT = setTimeout(function(){ pick(i); }, 70); } });
+    r.b.addEventListener('pointerleave', function(){ clearTimeout(hoverT); });
+  });
+  var onLayout = function(){ if (curF != null) place(); };
+  if (wide.addEventListener) wide.addEventListener('change', onLayout); else wide.addListener(onLayout);
+  pick(0);
 
   // Open the page with the linked property, or an example.
   var linked = new URLSearchParams(location.search).get('bbl');

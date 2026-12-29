@@ -221,10 +221,111 @@ share_fair = cm[1].sum() / cm.sum()  # share of "fairly valued" in the test set
 assert abs(share_fair - 0.570) < 0.001, share_fair
 baseline = {"model": "Majority class", "acc": round(share_fair, 4), "f1": round(2 * share_fair / (share_fair + 1) / 3, 4)}
 
+# ── Feature dictionary ───────────────────────────────────────────────────────
+# Plain names and construction for the 15 most-used features, written from python_scripts/feature_engineering.py,
+# with distributions computed by that same function over the labeled properties (no sales join, as it adds none
+# of these 15). "Assessed value" is FINACTTOT, the final actual assessed value.
+FEAT = {
+    "SQFT_PER_UNIT": ("Floor area per unit", "Physical", "sqft",
+        "Gross floor area divided by the number of units (at least one), capped at 50,000 sq ft."),
+    "AGE_X_ASSESS_PER_SQFT": ("Building age × assessed value per sq ft", "Interaction", "num",
+        "Building age multiplied by the FY2025 assessed value per square foot of floor area, capped at 1,000,000. "
+        "It lets the model read the same assessment level differently in old and new buildings."),
+    "ASSESS_VS_BLDG_CLASS_MEDIAN": ("Assessment relative to building class", "Assessment level", "ratio",
+        "FY2025 assessed value divided by the median FY2025 assessed value of its building class, capped at 10. "
+        "A value of 1 is the class median."),
+    "ASSESS_VOLATILITY": ("Volatility of yearly assessment changes", "Trends", "pts",
+        "Standard deviation of the five year-over-year changes in assessed value, FY2021 to FY2025. "
+        "Each change is capped between −100% and +500%."),
+    "ASSESS_VS_ZIP_MEDIAN": ("Assessment relative to ZIP code", "Location", "ratio",
+        "FY2025 assessed value divided by the median FY2025 assessed value in its ZIP code, capped at 10. "
+        "A value of 1 is the ZIP code median."),
+    "COVERAGE_RATIO": ("Floor area to lot area", "Physical", "ratio",
+        "Gross floor area divided by lot area, capped at 50: the same idea as the floor area ratio in zoning."),
+    "ASSESS_ACCEL_FY2022": ("Change in assessment growth, FY2022", "Trends", "pts",
+        "FY2022 year-over-year change in assessed value minus the FY2021 change. Positive when growth sped up."),
+    "ZIP_CODE_CODE": ("ZIP code", "Location", "cat",
+        "The property’s ZIP code, stored as an integer code with ZIP codes in sorted order. The number has no "
+        "magnitude; the trees use it to separate groups of ZIP codes."),
+    "LOG_ASSESS_PER_SQFT": ("Assessed value per sq ft (log)", "Assessment level", "log",
+        "Natural log of one plus the FY2025 assessed value per square foot of floor area."),
+    "ASSESS_ACCEL_FY2024": ("Change in assessment growth, FY2024", "Trends", "pts",
+        "FY2024 year-over-year change in assessed value minus the FY2023 change. Positive when growth sped up."),
+    "ASSESS_YOY_FY2025": ("Assessment growth, FY2025", "Trends", "pct",
+        "Change in assessed value from FY2024 to FY2025, as a share of FY2024, capped between −100% and +500%."),
+    "ZIP_ASSESS_STD": ("Spread of assessments in the ZIP code", "Location", "money",
+        "Standard deviation of FY2025 assessed values across all properties in the same ZIP code."),
+    "ASSESS_YOY_FY2024": ("Assessment growth, FY2024", "Trends", "pct",
+        "Change in assessed value from FY2023 to FY2024, as a share of FY2023, capped between −100% and +500%."),
+    "LOG_LAND_AREA": ("Lot area (log)", "Physical", "log",
+        "Natural log of one plus the lot area in square feet."),
+    "BUILDING_AGE": ("Building age", "Physical", "years",
+        "2026 minus the year built, kept between 0 and 200 years."),
+}
+assert list(FEAT) == list(fi["Feature"]), "the top 15 features changed; update the dictionary"
+
+del d5, raw
+sys.path.insert(0, str(SRC / "python_scripts"))
+from feature_engineering import engineer_features  # noqa: E402
+
+base = pd.read_parquet(SRC / "data" / "processed_labeled_data.parquet")
+base = base[(lab26 != "unknown").to_numpy()].copy()
+lab_known = lab26[lab26 != "unknown"].to_numpy()
+fe, _, _ = engineer_features(base, sales_path=None)
+fe = fe[list(FEAT)].copy()
+fe["label"] = lab_known
+condo = base["BLDG_CLASS"].astype(str).str.startswith("R").to_numpy()
+del base
+assert len(fe) == totals["labeled"], len(fe)
+zero_year = int((fe["BUILDING_AGE"] == 200).sum())
+zero_lot = int((fe["COVERAGE_RATIO"] == 50).sum())
+no_land = (fe["LOG_LAND_AREA"] == 0).to_numpy()
+zero_land, zero_land_condo = int(no_land.sum()), float(condo[no_land].mean())
+print(f"  no recorded lot area: {zero_land:,}, of which condominium classes {zero_land_condo:.1%}")
+assert zero_land_condo > 0.95, "the lot-area note says nearly all are condominium units"
+print(f"  features rebuilt for {len(fe):,} properties; age at the 200 cap: {zero_year:,}; coverage at the 50 cap: {zero_lot:,}")
+
+dictionary = []
+for code, (plain, group, kind, how) in FEAT.items():
+    x = fe[code].astype(float)
+    entry = {"code": code, "name": plain, "group": group, "kind": kind, "how": how,
+             "imp": int(fi.loc[fi["Feature"] == code, "Importance"].iloc[0])}
+    if kind == "cat":
+        entry["n"] = int(x.nunique())
+    else:
+        lo, hi = (float(v) for v in np.nanpercentile(x, [1, 99]))
+        if hi <= lo:
+            lo, hi = float(x.min()), float(x.max())
+        # Long right tails (99th percentile over four times the median) get log-spaced bins, so the bulk of the
+        # distribution is not squeezed into the first few bars.
+        med = float(np.nanmedian(x))
+        logx = kind != "log" and lo > 0 and med > 0 and hi / med > 4
+        edges = np.geomspace(lo, hi, 31) if logx else np.linspace(lo, hi, 31)
+        if logx:
+            entry["logx"] = True
+        entry.update({"edges": [float(f"{e:.6g}") for e in edges],
+                      "q": [float(f"{v:.6g}") for v in np.nanpercentile(x, [25, 50, 75])],
+                      "out": round(float(((x < lo) | (x > hi)).mean()), 4)})
+        for lab, k in (("undervalued", "u"), ("fairly_valued", "f"), ("overvalued", "o")):
+            xs = x[fe["label"] == lab].clip(lo, hi)
+            entry[k] = np.histogram(xs, bins=edges)[0].astype(int).tolist()
+            entry["m" + k] = float(f"{float(np.nanmedian(x[fe['label'] == lab])):.6g}")
+    if code == "BUILDING_AGE":
+        entry["note"] = (f"{zero_year:,} properties sit at the cap of 200, almost all of them with no recorded year "
+                         "built (stored as 0), so the top of the range mostly means unknown age.")
+    if code == "COVERAGE_RATIO":
+        entry["note"] = (f"{zero_lot:,} properties sit at the cap of 50: condominium units, nearly all recorded with "
+                         "no land area.")
+    if code == "LOG_LAND_AREA":
+        entry["note"] = (f"{zero_land:,} properties have no recorded lot area, so their value is 0 and they fill the "
+                         "first bar. Nearly all are condominium units.")
+    dictionary.append(entry)
+del fe, condo
+
 data = {
     "totals": totals, "byBoro": by_boro, "byClass": by_class, "hist": hist, "levelCounts": level_counts,
     "props": props, "examples": examples,
-    "features": [{"name": n, "imp": int(v)} for n, v in zip(fi["Feature"], fi["Importance"])],
+    "features": dictionary,
     "nFeatures": int(len(pd.read_csv(SRC / "outputs" / "lgbm_feature_importance.csv"))),
     "models": models, "baseline": baseline, "confusion": cm.tolist(),
 }

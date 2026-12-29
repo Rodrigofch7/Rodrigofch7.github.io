@@ -39,7 +39,8 @@ var Dash = (function(){
   // Show a tooltip next to a pointer position or, for keyboard focus, next to an element.
   function showTip(html, x, y){
     var t = tip();
-    t.innerHTML = html;
+    // Rewriting the same content on every pointer move would rebuild any images in it.
+    if (t._html !== html){ t.innerHTML = html; t._html = html; }
     t.classList.add('show');
     var w = t.offsetWidth, h = t.offsetHeight, pad = 14;
     var left = x + pad, top = y + pad;
@@ -49,16 +50,20 @@ var Dash = (function(){
     t.style.top = Math.max(8, top) + 'px';
   }
   function hideTip(){ if (tipEl) tipEl.classList.remove('show'); }
+  document.addEventListener('pointerdown', function(ev){
+    if (ev.pointerType === 'touch' && !(ev.target.closest && ev.target.closest('[data-tip]'))) hideTip();
+  }, true);
+  window.addEventListener('scroll', hideTip, { passive: true });
   function tipAtElement(html, el){
     var r = el.getBoundingClientRect();
     showTip(html, r.left + r.width / 2, r.top + r.height / 2);
   }
-  // Pointer and keyboard both reach every mark that has a tooltip.
+  // Pointer tooltips. A touch fires pointerleave as soon as the finger lifts, so after a tap the tooltip stays until the next tap elsewhere or a scroll.
   function bindTip(sel, htmlFor){
-    sel.on('pointerenter pointermove', function(ev, d){ showTip(htmlFor(d, this), ev.clientX, ev.clientY); })
-       .on('pointerleave', hideTip)
-       .on('focus', function(ev, d){ tipAtElement(htmlFor(d, this), this); })
-       .on('blur', hideTip);
+    sel.attr('data-tip', '')
+       .on('pointerenter pointermove', function(ev, d){ showTip(htmlFor(d, this), ev.clientX, ev.clientY); })
+       .on('pointerleave', function(ev){ if (ev.pointerType !== 'touch') hideTip(); });
+    // No focus handlers: in Chromium they make every SVG mark a nameless tab stop. Each chart has a table view instead.
   }
 
   var fmtInt = new Intl.NumberFormat('en-US');
