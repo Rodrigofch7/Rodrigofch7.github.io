@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noai, noimageai">
 <meta name="tdm-reservation" content="1">
-<meta name="tdm-policy" content="https://rodrigofch7.github.io/LICENSE">
 <title>Rodrigo França Chaves, Applied Economist and Data Scientist</title>
 <meta name="description" content="Rodrigo França Chaves. Applied economist and data scientist working on regulated sectors: utilities, housing, property taxation, and what they do to households.">
 <meta property="og:title" content="Rodrigo França Chaves, Applied Economist and Data Scientist">
@@ -15,7 +14,7 @@
 <meta property="og:image" content="https://rodrigofch7.github.io/assets/og-card.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rodrigo França, applied economist and data scientist working on property taxes, housing, transit, and regulation.">
+<meta property="og:image:alt" content="Rodrigo França Chaves, applied economist and data scientist working on property taxes, housing, transit, and regulation.">
 <meta property="og:site_name" content="Rodrigo França Chaves">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://rodrigofch7.github.io/assets/og-card.jpg?v=3">
@@ -45,13 +44,11 @@
   "sameAs": [
     "https://www.linkedin.com/in/rodrigofrancac",
     "https://github.com/Rodrigofch7",
-    "https://scholar.google.com.br/citations?user=6D65dqUAAAAJ"
+    "https://scholar.google.com/citations?user=6D65dqUAAAAJ"
   ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<link href="assets/fonts/site.css" rel="stylesheet">
 <script>
   // Runs before paint: applies a saved theme choice so the page never flashes the wrong one.
   (function(){ try{ var t = localStorage.getItem('theme');
@@ -365,7 +362,7 @@
             </a>
           </li>
           <li>
-            <a href="https://scholar.google.com.br/citations?view_op=list_works&amp;hl=pt-BR&amp;authuser=1&amp;user=6D65dqUAAAAJ" target="_blank" rel="noopener">
+            <a href="https://scholar.google.com/citations?user=6D65dqUAAAAJ&amp;hl=en" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/><path d="M5 13.18v3.79c0 1.66 3.13 3.03 7 3.03s7-1.37 7-3.03v-3.79l-7 3.82-7-3.82z"/></svg>
               <span>Google Scholar</span>
             </a>
@@ -387,7 +384,7 @@
     <p>I am a Master’s student in Computational Analysis and Public Policy at the University of Chicago, working across applied economics, data science, and public policy. My research runs on large administrative datasets: property assessment rolls, housing transactions, satellite imagery, hospital records, and historical archives.</p>
     <p>Two strands run through most of it. The first is causal inference, establishing whether a policy produced an effect rather than merely coinciding with one, using difference-in-differences, regression discontinuity, and related designs. The second is machine learning on large datasets, usually to detect patterns or prioritize cases for review. I have applied both to housing, transit, water systems, and policing in Brazil, Senegal, India, and the United States.</p>
     <p>I also work with the regulation itself. Property tax assessment, zoning, and infrastructure policy each rest on detailed legal structures, and those structures usually explain what the data is doing. Understanding both is what lets an analysis withstand scrutiny from agencies, courts, and clients.</p>
-    <p>This summer I worked with the World Bank’s DECDI team in Washington, DC, measuring how construction in Dakar responded to a new bus rapid transit corridor and reconstructing four decades of Mumbai property tax policy to test its assessment records for evidence of manipulation. At UChicago’s Mansueto Institute, I turned the scanned index pages of century-old fire insurance atlases into structured records and linked them to the full-count US census, 1900 to 1940, mapping industrial location in twentieth-century Chicago.</p>
+    <p>In summer 2026 I worked with the World Bank’s DECDI team in Washington, DC, measuring how construction in Dakar responded to a new bus rapid transit corridor and reconstructing four decades of Mumbai property tax policy to test its assessment records for evidence of manipulation. At UChicago’s Mansueto Institute, I turned the scanned index pages of century-old fire insurance atlases into structured records and linked them to the full-count US census, 1900 to 1940, mapping industrial location in twentieth-century Chicago.</p>
     <p>I am a committed cyclist, which is part of why I keep returning to how cities move people and who they are built for. Portuguese is my first language; I am fluent in English and have professional working proficiency in Spanish.</p>
   </div>
 </section>
@@ -413,7 +410,7 @@
       <p class="job-date">Sep – Dec 2026</p>
       <h3 class="job-role">Teaching Assistant, Machine Learning for Public Policy</h3>
       <p class="job-org"><img class="job-logo" src="assets/logo-uchicago.svg" alt="" width="88" height="22" loading="lazy"><a href="https://harris.uchicago.edu/" target="_blank" rel="noopener">Harris School of Public Policy, UChicago</a></p>
-      <p class="serif">Ran the weekly lab sessions for PPHA 30545, the graduate machine learning course at Harris, where students applied that week’s methods hands-on in Python notebooks, and held office hours.</p>
+      <p class="serif">Ran the weekly lab sessions for PPHA 30545, a graduate machine learning course at Harris, where students applied that week’s methods hands-on in Python notebooks, and held office hours.</p>
     </article>
 
     <article class="job">
@@ -449,10 +446,10 @@
       <div>
         <h3 class="pub-title">Body-Worn Cameras and Property Crime: Reduced-Form Evidence from São Paulo</h3>
         <p class="pub-venue">Under review (second and corresponding author)</p>
-        <p class="serif">Between 2021 and 2022 São Paulo deployed 10,125 body cameras across 64 police battalions. Using confidential Military Police records from 2020 to 2023, we estimate what changed. Battalion boundaries are not publicly released, so I reconstructed them by clustering geocoded incidents into Voronoi polygons, which is what made spatial treatment assignment possible. Confrontations between police and civilians fell, significantly in low-income battalions and not significantly in high-income ones, though the overall decline attenuates once pre-adoption crime is conditioned on. Property crime rose, most robustly vehicle theft, and that increase is similar in low-income and high-income areas. I ran the Rambachan and Roth sensitivity analysis that could overturn the theft estimate, and it does, so we report a robust reduced-form association and name the limit rather than claim a causal effect. The fall in confrontations is equally consistent with de-policing and with the cameras reducing unlawful force as intended, and a reduced-form design cannot separate the two.</p>
+        <p class="serif">Between 2021 and 2022 São Paulo deployed 10,125 body cameras across 64 police battalions. Using confidential Military Police records from 2020 to 2023, we estimate what changed. Battalion boundaries are not publicly released, so I reconstructed them by clustering geocoded incidents into Voronoi polygons, which is what made spatial treatment assignment possible. Confrontations between police and civilians fell, significantly in low-income battalions and not significantly in high-income ones, though the overall decline attenuates once pre-adoption crime is conditioned on. Property crime rose, most robustly vehicle theft, and that increase is similar in low-income and high-income areas. I ran the Rambachan and Roth sensitivity analysis: the theft estimate does not survive departures from parallel trends smaller than those already visible before treatment, so we report it as a reduced-form association, stable across specifications and a cleaned control group, rather than as a causal effect. The fall in confrontations is equally consistent with de-policing and with the cameras reducing unlawful force as intended, and a reduced-form design cannot separate the two.</p>
         <a class="text-link" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5441274" target="_blank" rel="noopener">Read the draft on SSRN</a>
       </div>
-      <img class="pub-thumb" src="assets/pub_bodycams.jpg" alt="" loading="lazy" width="96" height="124">
+      <img class="pub-thumb" src="assets/pub_bodycams.jpg?v=2" alt="" loading="lazy" width="96" height="124">
     </article>
   </div>
 </section>
@@ -464,8 +461,8 @@
       <h3 class="project-title">NYC Property Tax: A Horizontal-Equity Audit</h3>
       <p class="project-stack">Python, LightGBM, scikit-learn</p>
       <div class="media-wrap">
-        <video class="proj-media" poster="assets/poster_nyc.jpg?v=3" width="1280" height="720" loop muted playsinline preload="none" aria-label="Demo of the NYC property tax assessment dashboard">
-          <source src="assets/video_nyc_property_taxes.mp4?v=3" type="video/mp4">
+        <video class="proj-media" poster="assets/poster_nyc.jpg?v=4" width="1280" height="720" loop muted playsinline preload="none" aria-label="Demo of the NYC property tax assessment dashboard">
+          <source src="assets/video_nyc_property_taxes.mp4?v=4" type="video/mp4">
         </video>
         <button type="button" class="media-toggle" data-label="NYC property tax dashboard">Play</button>
       </div>
@@ -485,14 +482,14 @@
       <h3 class="project-title">Data Centers Next Door</h3>
       <p class="project-stack">Python, geopandas, spatial analysis</p>
       <div class="media-wrap">
-        <video class="proj-media" poster="assets/poster_datacenters.jpg?v=3" width="1280" height="720" loop muted playsinline preload="none" aria-label="Demo of the Data Centers Next Door dashboard">
-          <source src="assets/video_data_centers.mp4?v=3" type="video/mp4">
+        <video class="proj-media" poster="assets/poster_datacenters.jpg?v=4" width="1280" height="720" loop muted playsinline preload="none" aria-label="Demo of the Data Centers Next Door dashboard">
+          <source src="assets/video_data_centers.mp4?v=4" type="video/mp4">
         </video>
         <button type="button" class="media-toggle" data-label="Data Centers Next Door dashboard">Play</button>
       </div>
-      <p class="serif">Data center construction around Chicago has accelerated, raising the question of what it does to nearby housing and household costs. I scraped 124 listed facilities, and the team matched 45 of them to air permit filings that date each opening between 2000 and 2024. Those dates are set against ZIP-level Zillow home values and Census household and utility costs across 660 ZIP codes in and around the Chicago metro area, so a user can examine what moved around each opening. The design is descriptive rather than causal: a facility opening near rising prices is not evidence that it caused them. On a four-person course project I did the scraping, geocoding, and dashboard.</p>
+      <p class="serif">Data centers add large electricity loads to the places that host them, which raises the question of what they mean for nearby housing and household costs. I scraped 186 listings at 123 street addresses from Data Center Map, and the team matched 45 facilities to first operation permits in air permit filings, dated 2000 to 2024. Those dates are set against ZIP-level Zillow home values and Census measures of utility bills, density and poverty across 660 ZIP codes in and around the Chicago metro area, so a user can examine what moved around each opening. The design is descriptive rather than causal: a facility opening near rising prices is not evidence that it caused them. On a four-person course project I did the scraping, geocoding, and dashboard.</p>
       <dl class="facts">
-        <div><dt>Data centers confirmed</dt><dd>45</dd></div>
+        <div><dt>Matched to a permit</dt><dd>45</dd></div>
         <div><dt>ZIP codes</dt><dd>660</dd></div>
         <div><dt>Permit years</dt><dd>2000 to 2024</dd></div>
       </dl>
@@ -527,10 +524,10 @@
       <li><a href="assets/Rodrigo_Franca_Chaves_CV.pdf" target="_blank" rel="noopener">Download CV (PDF)</a></li>
       <li><a href="mailto:rodrigofrancachaves99@gmail.com">rodrigofrancachaves99@gmail.com</a></li>
       <li><a href="https://www.linkedin.com/in/rodrigofrancac" target="_blank" rel="noopener">LinkedIn</a></li>
-      <li><a href="https://scholar.google.com.br/citations?view_op=list_works&amp;hl=pt-BR&amp;authuser=1&amp;user=6D65dqUAAAAJ" target="_blank" rel="noopener">Google Scholar</a></li>
+      <li><a href="https://scholar.google.com/citations?user=6D65dqUAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a></li>
       <li><a href="https://github.com/Rodrigofch7" target="_blank" rel="noopener">GitHub</a></li>
     </ul>
-    <p class="footer-meta">Chicago, IL. Last updated December 2026. &copy; 2026 Rodrigo Fran&ccedil;a Chaves. All rights reserved: the text, images and media on this site may not be copied or used to train AI models without permission. <a href="LICENSE">Terms</a>.</p>
+    <p class="footer-meta">Chicago, IL. Last updated December 2026. &copy; 2026 Rodrigo Fran&ccedil;a Chaves. All rights reserved: the text, images and media on this site may not be copied or used to train AI models without permission. <a href="terms/">Terms and privacy</a>.</p>
   </div>
 </footer>
 </div>
