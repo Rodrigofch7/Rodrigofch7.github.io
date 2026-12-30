@@ -42,10 +42,11 @@ whoever does the next update, including coding agents.
 <nyc repo>/.venv/bin/python tools/export_nyc.py <nyc repo>     # about a minute
 ```
 
-- `<nyc repo>` is a clone of `Rodrigofch7/nyc_property_taxes_local`. The raw roll's path is read from
-  `INPUT_PATH` in its `python_scripts/classifying_data.py`.
-- Recomputes the labels with that script's method and checks the published counts (1,110,445 properties;
-  245,256 over, 227,273 under, 12,886 unknown) before writing `nyc-property-tax/data/nyc.js`.
+- `<nyc repo>` is a clone of `Rodrigofch7/nyc_property_taxes_local`. It also needs
+  `data/assessment_wide.parquet`, which is not committed: build it with the repo's pipeline (its README).
+- Recomputes the labels with `classifying_data.py`'s method, checks them row for row against the committed
+  `data/processed_labeled_data.parquet` and against the published counts (1,110,445 properties; 245,256 over,
+  227,273 under, 12,886 unknown), then writes `nyc-property-tax/data/nyc.js`.
 - The lookup sample is 1,000 properties and always includes the 100 from the first version of the dashboard.
 
 ### Data Centers Next Door
@@ -55,7 +56,9 @@ whoever does the next update, including coding agents.
 <dc repo>/.venv/bin/python tools/export_dc_aerials.py <dc repo>    # only when facilities or addresses change
 ```
 
-- `<dc repo>` is a clone of `Rodrigofch7/data-centers-urban-effects`.
+- `<dc repo>` is a clone of `Rodrigofch7/data-centers-urban-effects`. It also needs
+  `data/energy and water data/nhgis_energy_water_wide.csv`, which is not committed because the NHGIS terms do not
+  allow redistribution: download the extract and build the file as that repo's README describes.
 - The ZIP measures are rebuilt from raw sources (see the exporter's docstring for why the team's gpkg is not used).
   ACS tables come from the Census Bureau's bulk summary files, cached in `~/.cache/rodrigofch7-site/acs/`.
   The Census API now requires a key, and the bulk files do not.

@@ -85,7 +85,7 @@ def val(z, y):
 # only those Zillow assigns to the Chicago metro form the benchmark.
 METRO = "Chicago-Naperville-Elgin, IL-IN-WI"
 in_metro = yearly["Metro"] == METRO
-assert in_metro.sum() == 376, in_metro.sum()
+assert in_metro.sum() == 380, in_metro.sum()
 
 
 def metro_change(y):
@@ -124,7 +124,7 @@ outside = [z for z in counts.index if not in_metro.get(z, False)]
 print("Facility ZIPs outside the Chicago metro:", outside)
 
 # ── ZIP polygons and metrics ─────────────────────────────────────────────────
-# Five measures, one from each cluster of near-duplicates in the app's 18. Correlations across the 376 metro ZIPs:
+# Five measures, one from each cluster of near-duplicates in the app's 18. Correlations across the 380 metro ZIPs:
 # home values 2010, 2019 and 2024 r >= 0.95, and household income follows them (0.86 with 2024); a correctly
 # computed housing cost score tracks home value too (about 0.72), so it adds little even once fixed; neighboring
 # electricity thresholds 0.74 and 0.86, water thresholds 0.61 and 0.72; poverty with unemployment 0.74 and income
@@ -194,11 +194,16 @@ team = {"home": raw["home"], "elec": raw["elec"], "water": raw["water"], "densit
 GPKG = {"home": "Median Home Value (2024)", "elec": "Electricity: % Paying Above $150/month",
         "water": "Water & Sewer: % Paying Above $500/year", "density": "Population Density (per sq km)",
         "poverty": "Poverty Rate (%)"}
+# The team's Zillow step dropped every ZIP with a blank City or Metro field (a groupby without dropna=False,
+# fixed in the project repo on 30 Dec 2026), so the gpkg holds imputed home values for those 43 ZIPs.
+blank_meta = (yearly["City"].isna() | yearly["Metro"].isna()).reindex(zi.astype(int)).fillna(False).to_numpy()
 for c, g in GPKG.items():
     shown = pd.to_numeric(zips[g], errors="coerce").to_numpy()
     mine = team[c].to_numpy()
     lo, hi = np.nanpercentile(mine, [1, 99])
     ok = ~np.isnan(mine) & (mine > lo) & (mine < hi)
+    if c == "home":
+        ok &= ~blank_meta
     tol = 0.02 if c in ("elec", "water", "poverty") else (0.6 if c == "density" else 0.01)
     bad = ok & ~(np.abs(shown - mine) <= tol)
     assert bad.sum() <= 2, (c, int(bad.sum()), list(zi[bad])[:5])
