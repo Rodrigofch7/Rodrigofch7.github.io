@@ -31,9 +31,9 @@
     --link:#67e8f9; --link-line:rgba(103,232,249,0.45); --link-thick:1px; --link-hover:#ffffff;
     --bar:#50b0c7; --mark:#fbbf24; --other:#8b949e;
     --grid:#21262d; --axis:#3d444d; --na:#21262d; --band:rgba(139,148,158,0.16);
-    --seq-1:#13294b; --seq-2:#18496a; --seq-3:#196c8b; --seq-4:#1690ad; --seq-5:#50b0c7; --seq-6:#7bd1e1; --seq-7:#a5f3fc;
+    --seq-1:#440154; --seq-2:#443983; --seq-3:#31688e; --seq-4:#21918c; --seq-5:#35b779; --seq-6:#8fd744; --seq-7:#fde725;
     --tip-bg:#e6edf3; --tip-ink:#0d1117;
-    --dc-fill:#fbbf24; --dc-ring:#0d1117; --dc-glyph:#0d1117;
+    --dc-fill:#ffffff; --dc-ring:#0d1117; --dc-glyph:#0d1117; --dc-led:#0e7490;
     --halo:#0d1117; --line:#ffffff;
     --hero-wash:linear-gradient(135deg, rgba(14,116,144,0.30) 0%, rgba(12,74,110,0.10) 55%, rgba(13,17,23,0) 100%);
   }
@@ -45,9 +45,9 @@
     --link:#0e7490; --link-line:rgba(14,116,144,0.45); --link-thick:1px; --link-hover:#0c4a6e;
     --bar:#207a99; --mark:#d97706; --other:#8c959f;
     --grid:#eaeef2; --axis:#c3cbd3; --na:#eaeef2; --band:rgba(89,99,110,0.12);
-    --seq-1:#dff6fa; --seq-2:#aad9e6; --seq-3:#72bcd2; --seq-4:#2b9fbd; --seq-5:#207a99; --seq-6:#155675; --seq-7:#0c3554;
+    --seq-1:#fde725; --seq-2:#8fd744; --seq-3:#35b779; --seq-4:#21918c; --seq-5:#31688e; --seq-6:#443983; --seq-7:#440154;
     --tip-bg:#1f2328; --tip-ink:#ffffff;
-    --dc-fill:#d97706; --dc-ring:#1f2328; --dc-glyph:#1f2328;
+    --dc-fill:#ffffff; --dc-ring:#1f2328; --dc-glyph:#1f2328; --dc-led:#0e7490;
     --halo:#ffffff; --line:#1f2328;
     --hero-wash:linear-gradient(135deg, rgba(14,116,144,0.13) 0%, rgba(14,116,144,0.03) 60%, rgba(255,255,255,0) 100%);
   } }
@@ -59,9 +59,9 @@
     --link:#0e7490; --link-line:rgba(14,116,144,0.45); --link-thick:1px; --link-hover:#0c4a6e;
     --bar:#207a99; --mark:#d97706; --other:#8c959f;
     --grid:#eaeef2; --axis:#c3cbd3; --na:#eaeef2; --band:rgba(89,99,110,0.12);
-    --seq-1:#dff6fa; --seq-2:#aad9e6; --seq-3:#72bcd2; --seq-4:#2b9fbd; --seq-5:#207a99; --seq-6:#155675; --seq-7:#0c3554;
+    --seq-1:#fde725; --seq-2:#8fd744; --seq-3:#35b779; --seq-4:#21918c; --seq-5:#31688e; --seq-6:#443983; --seq-7:#440154;
     --tip-bg:#1f2328; --tip-ink:#ffffff;
-    --dc-fill:#d97706; --dc-ring:#1f2328; --dc-glyph:#1f2328;
+    --dc-fill:#ffffff; --dc-ring:#1f2328; --dc-glyph:#1f2328; --dc-led:#0e7490;
     --halo:#ffffff; --line:#1f2328;
     --hero-wash:linear-gradient(135deg, rgba(14,116,144,0.13) 0%, rgba(14,116,144,0.03) 60%, rgba(255,255,255,0) 100%);
   }
@@ -110,7 +110,8 @@
   .panel-b > .controls:first-child{margin-top:0;}
   .panel figcaption{margin-top:12px;}
 
-  .q1{fill:var(--seq-1);} .q2{fill:var(--seq-2);} .q3{fill:var(--seq-3);} .q4{fill:var(--seq-4);} .q5{fill:var(--seq-5);} .q6{fill:var(--seq-6);} .q7{fill:var(--seq-7);} .qna{fill:var(--na);}
+  .q1{fill:var(--seq-1);} .q2{fill:var(--seq-2);} .q3{fill:var(--seq-3);} .q4{fill:var(--seq-4);} .q5{fill:var(--seq-5);} .q6{fill:var(--seq-6);} .q7{fill:var(--seq-7);} .qna{fill:url(#na-hatch);}
+  .na-bg{fill:var(--na);} .na-line{stroke:var(--ink-3); stroke-width:1.2; stroke-opacity:0.7;}
   .map-wrap{position:relative; border:1px solid var(--rule); border-radius:6px; overflow:hidden; background:var(--surface); touch-action:pan-x pan-y; margin-top:14px;}
   .map-wrap svg{display:block; width:100%; height:auto; cursor:grab;}
   .map-wrap svg:active{cursor:grabbing;}
@@ -120,13 +121,13 @@
   .outline-halo{fill:none; stroke:var(--halo); stroke-width:5px; stroke-opacity:0.9; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none;}
   .outline{fill:none; stroke:var(--line); stroke-width:2px; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none;}
   .outline.city{stroke-dasharray:6 4;}
-  /* Data center marker: amber hexagon with a server rack */
+  /* Data center marker: white hexagon with a dark ring and a server rack, visible on every step of the viridis scale */
   .dc{cursor:pointer;}
   .dc-hex{fill:var(--dc-fill); stroke:var(--dc-ring); stroke-width:1.75px; stroke-linejoin:round;}
   .dc-rack{fill:var(--dc-glyph);}
-  .dc-led{fill:var(--dc-fill);}
-  .dc-badge{fill:var(--ink); stroke:var(--dc-fill); stroke-width:1.5px;}
-  text.dc-n{font:700 10.5px/1 var(--sans); fill:var(--bg); text-anchor:middle; pointer-events:none;}
+  .dc-led{fill:var(--dc-led);}
+  .dc-badge{fill:var(--dc-ring); stroke:var(--dc-fill); stroke-width:1.5px;}
+  text.dc-n{font:700 10.5px/1 var(--sans); fill:var(--dc-fill); text-anchor:middle; pointer-events:none;}
   .map-wrap .dc{filter:drop-shadow(0 1px 2px rgba(0,0,0,0.45));}
   .zoom-btns{position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:6px;}
   .zoom-btns button{width:38px; height:38px; padding:0; background:var(--nav-bg); backdrop-filter:blur(6px); font-size:18px;}
@@ -523,6 +524,10 @@
     proj = d3.geoMercator().fitExtent([[12, 12], [w - 12, H - 12]], D.zips); path = d3.geoPath(proj);
     svgM = d3.select(mapEl).html('').append('svg').attr('viewBox', [0, 0, w, H]).attr('role', 'img')
       .attr('aria-label', 'Map of ' + Z.length + ' ZIP codes colored by the selected measure, with data center locations');
+    // ZIP codes with no estimate are hatched rather than filled, so they cannot be read as a step of the scale.
+    var hatch = svgM.append('defs').append('pattern').attr('id', 'na-hatch').attr('patternUnits', 'userSpaceOnUse').attr('width', 6).attr('height', 6);
+    hatch.append('rect').attr('class', 'na-bg').attr('width', 6).attr('height', 6);
+    hatch.append('path').attr('class', 'na-line').attr('d', 'M0,6L6,0M-1,1L1,-1M5,7L7,5');
     gZ = svgM.append('g'); gO = svgM.append('g'); gD = svgM.append('g');
     gZ.selectAll('path').data(Z).join('path').attr('class', 'zip').attr('d', path);
     [['Cook County', 'cook'], ['Chicago', 'city']].forEach(function(o){ gO.append('path').datum(D.outlines[o[0]]).attr('class', 'outline-halo ' + o[1]).attr('d', path); });
@@ -557,6 +562,7 @@
   }
   function place(){
     gZ.attr('transform', curT); gO.attr('transform', curT);
+    svgM.select('#na-hatch').attr('patternTransform', 'scale(' + (1 / curT.k) + ')');
     gD.selectAll('g.dc').attr('transform', function(z){ var p = proj([z.properties.lon, z.properties.lat]); return 'translate(' + curT.applyX(p[0]).toFixed(1) + ',' + curT.applyY(p[1]).toFixed(1) + ')'; });
     tiles();
   }
@@ -592,7 +598,7 @@
     document.getElementById('ramp').innerHTML = d3.range(7).map(function(k){
       return '<li><span class="sw q' + (k + 1) + '" style="background:var(--seq-' + (k + 1) + ')"></span><span>' + fmtMetric(i, edges[k]) + '</span></li>'; }).join('') +
       '<li style="min-width:auto; padding-left:8px"><span class="sw" style="visibility:hidden"></span><span>' + fmtMetric(i, ext[1]) + '</span></li>' +
-      (vals.length < Z.length ? '<li class="na" style="margin-left:18px"><span class="sw" style="background:var(--na); border:1px solid var(--rule)"></span><span>No estimate (' + (Z.length - vals.length) + ')</span></li>' : '');
+      (vals.length < Z.length ? '<li class="na" style="margin-left:18px"><span class="sw" style="background:repeating-linear-gradient(45deg, var(--na) 0 3px, var(--ink-3) 3px 4px); border:1px solid var(--rule)"></span><span>No estimate (' + (Z.length - vals.length) + ')</span></li>' : '');
     Dash.table(document.getElementById('map-table'), { sortable: true, sortKey: 'v', sortDir: -1,
       cols: [{ key: 'zip', label: 'ZIP' }, { key: 'city', label: 'City' }, { key: 'county', label: 'County' },
              { key: 'fac', label: 'Data centers', right: true }, { key: 'v', label: M[i], right: true, fmt: function(v){ return fmtMetric(i, v); } }],
