@@ -5,8 +5,8 @@ Usage:
 
 Labels are recomputed with the method in python_scripts/classifying_data.py (six peer dimensions,
 five-level fallback, minimum group size 10, +/-15% of the peer-group median of assessed value per
-square foot, market value in 20 bins). The committed parquet carries an earlier run with 5 market-value
-bins; this script reproduces both and checks each against its published counts before writing anything.
+square foot, market value in 20 bins). They must reproduce the labels stored in the project's committed
+parquet row for row, and the published counts, before anything is written.
 
 Writes nyc-property-tax/data/nyc.js (window.NYC = {...}) so the page also opens from a local folder.
 """
@@ -84,22 +84,18 @@ print("Loading parquet ...")
 raw = pd.read_parquet(SRC / "data" / "processed_labeled_data.parquet")
 assert len(raw) == 1_110_445, len(raw)
 
-# Check 1: 5 market-value bins reproduce the labels stored in the parquet, row for row.
-d5 = add_bins(raw, 5)
-lab5, _, _ = label_year(d5, "FINACTTOT")
-assert (lab5 == raw["target_2026"]).all(), "5-bin reproduction does not match the stored labels"
-print("  5 bins reproduce the stored FY2026 labels exactly")
-
-# The method as published: 20 market-value bins.
+# The method as published: 20 market-value bins. It must reproduce the stored labels row for row.
 d = add_bins(raw, 20)
 lab26, lvl26, mask26 = label_year(d, "FINACTTOT")
+assert (lab26 == raw["target_2026"]).all(), "20-bin reproduction does not match the stored labels"
+print("  20 bins reproduce the stored FY2026 labels exactly")
 counts = lab26.value_counts().to_dict()
 expected = {"fairly_valued": 625_030, "overvalued": 245_256, "undervalued": 227_273, "unknown": 12_886}
 assert counts == expected, counts
 print("  20 bins reproduce the README counts:", counts)
 
 # The FY2026 roll before classifying_data.py drops records with no floor area.
-roll_path = Path(re.search(r'INPUT_PATH\s*=\s*"([^"]+)"', (SRC / "python_scripts" / "classifying_data.py").read_text()).group(1))
+roll_path = SRC / "data" / "assessment_wide.parquet"  # built by merging_assessment_data.py, not committed
 roll = pd.to_numeric(pd.read_parquet(roll_path, columns=["GROSS_SQFT"])["GROSS_SQFT"], errors="coerce")
 roll_rows, no_area = len(roll), int((~(roll > 0)).sum())
 assert roll_rows - no_area == len(raw), (roll_rows, no_area)
@@ -118,6 +114,7 @@ print(f"  size bands: 2, split at {size_edge:,} sq ft; {res_zero:.1%} of propert
 
 # Value bands, shown with one group: Queens two-family homes (B2), tax class 1, built in the 1940s. The five-band
 # value group holding the group's median home splits into four groups with 20 bands.
+d5 = add_bins(raw, 5)
 mv = d["FINMKTTOT_FY2025"].fillna(d["FINMKTTOT_FY2025"].median())
 ex = ((pd.to_numeric(d["BORO"]) == 4) & (d["BLDG_CLASS"].astype(str).str.strip() == "B2")
       & (d["FINTAXCLASS"].astype(str).str.strip() == "1") & (d["YRBUILT_BIN"] == "1940"))
