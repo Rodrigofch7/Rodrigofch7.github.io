@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RC monogram">
   <style>
     .bg { fill: #14110F; }
-    .fg { fill: #C9505E; }
+    .fg { fill: #5E95DA; }
     @media (prefers-color-scheme: light) {
       .bg { fill: #FAF7F2; }
-      .fg { fill: #A32F3D; }
+      .fg { fill: #2F66AE; }
     }
   </style>
   <rect class="bg" width="64" height="64" rx="13"/>

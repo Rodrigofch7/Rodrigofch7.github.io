@@ -2,9 +2,9 @@
 :root{
   color-scheme:dark;
   --bg:#0F161B; --surface:#152028; --ink:#E9EDEB; --ink-2:#B9C3C7; --ink-3:#8E9CA5; --rule:#26323A;
-  --accent:#E5838E; --accent-tint:rgba(229,131,142,0.10); --btn-bg:#A8323F; --btn-bg-hover:#8F2834;
+  --accent:#8DB8EC; --accent-tint:rgba(141,184,236,0.10); --btn-bg:#2B62A8; --btn-bg-hover:#214E88;
   --nav-bg:rgba(15,22,27,0.88);
-  --link:#E9EDEB; --link-line:#B8404D; --link-thick:2px; --link-hover:#FFFFFF;
+  --link:#E9EDEB; --link-line:#4A82C8; --link-thick:2px; --link-hover:#FFFFFF;
   --sans:'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --serif:'Source Serif 4', Georgia, 'Times New Roman', serif;
   --page:1120px;
@@ -20,9 +20,9 @@
   :root:not([data-theme="dark"]){
     color-scheme:light;
     --bg:#F4F6F5; --surface:#FFFFFF; --ink:#141D23; --ink-2:#3F4C55; --ink-3:#5B6870; --rule:#D3DAD8;
-    --accent:#8A1C2B; --accent-tint:rgba(138,28,43,0.07); --btn-bg:#8A1C2B; --btn-bg-hover:#6B1220;
+    --accent:#1F4E8C; --accent-tint:rgba(31,78,140,0.07); --btn-bg:#1F4E8C; --btn-bg-hover:#163A69;
     --nav-bg:rgba(244,246,245,0.9);
-    --link:#8A1C2B; --link-line:rgba(138,28,43,0.6); --link-thick:1px; --link-hover:#6B1220;
+    --link:#1F4E8C; --link-line:rgba(31,78,140,0.6); --link-thick:1px; --link-hover:#163A69;
     --lab-u:#2370cd; --lab-f:#848F96; --lab-o:#C0394A;
     --mark:#C0394A; --other:#848F96; --bar:#3F4C55;
     --grid:#E6EBE9; --axis:#B9C3C1; --na:#E8ECEA;
@@ -34,9 +34,9 @@
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#F4F6F5; --surface:#FFFFFF; --ink:#141D23; --ink-2:#3F4C55; --ink-3:#5B6870; --rule:#D3DAD8;
-  --accent:#8A1C2B; --accent-tint:rgba(138,28,43,0.07); --btn-bg:#8A1C2B; --btn-bg-hover:#6B1220;
+  --accent:#1F4E8C; --accent-tint:rgba(31,78,140,0.07); --btn-bg:#1F4E8C; --btn-bg-hover:#163A69;
   --nav-bg:rgba(244,246,245,0.9);
-  --link:#8A1C2B; --link-line:rgba(138,28,43,0.6); --link-thick:1px; --link-hover:#6B1220;
+  --link:#1F4E8C; --link-line:rgba(31,78,140,0.6); --link-thick:1px; --link-hover:#163A69;
   --lab-u:#2370cd; --lab-f:#848F96; --lab-o:#C0394A;
   --mark:#C0394A; --other:#848F96; --bar:#3F4C55;
   --grid:#E6EBE9; --axis:#B9C3C1; --na:#E8ECEA;
